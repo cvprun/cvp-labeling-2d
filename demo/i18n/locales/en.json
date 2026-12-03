@@ -1,8 +1,72 @@
 {
   "app": {
-    "title": "Image and video labeling"
+    "title": "Image and video labeling",
+    "repository": "Repository"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "topbar": {
+    "sample": "Sample",
+    "allSamples": "All samples ({{count}})",
+    "addFiles": "Add files",
+    "exportSample": "Export this sample",
+    "exportAll": "Export all",
+    "clearAll": "Clear all",
+    "language": "Language",
+    "theme": "Theme"
+  },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
   },
   "empty": {
-    "hint": "Drop files here to start labeling. Files never leave your browser."
+    "hint": "Drop files here to start labeling. Files never leave your browser.",
+    "formats": "Accepted: images (PNG, JPEG, WebP, BMP, GIF) and videos (MP4, WebM, MOV). Folders work too.",
+    "resume": "Drop an exported cvp.json together with the source files to pick up where you left off.",
+    "memory": "Your work lives only in this tab's memory. Export before you reload or close it."
+  },
+  "drop": {
+    "overlay": "Drop to open the files"
+  },
+  "samples": {
+    "title": "Samples",
+    "video": "Video",
+    "labels_one": "{{count}} label",
+    "labels_other": "{{count}} labels"
+  },
+  "intake": {
+    "added_one": "Added {{count}} sample.",
+    "added_other": "Added {{count}} samples.",
+    "duplicates_one": "Skipped {{count}} sample with a name already open.",
+    "duplicates_other": "Skipped {{count}} samples with names already open.",
+    "skipped_one": "Could not open {{count}} file: {{files}}",
+    "skipped_other": "Could not open {{count}} files: {{files}}",
+    "labels_one": "Loaded {{count}} label.",
+    "labels_other": "Loaded {{count}} labels.",
+    "unmatched_one": "Skipped {{count}} label with no matching sample.",
+    "unmatched_other": "Skipped {{count}} labels with no matching sample.",
+    "nothing": "No files to open.",
+    "reason": {
+      "unsupported": "unknown format",
+      "readFailed": "could not be read",
+      "notCvp": "not a CVP file"
+    }
+  },
+  "export": {
+    "done": "Downloaded {{file}}."
+  },
+  "clear": {
+    "title": "Clear everything?",
+    "description": "Removes all samples, classes and labels. Work you have not exported cannot be recovered.",
+    "confirm": "Clear all"
+  },
+  "classes": {
+    "error": {
+      "emptyName": "Enter a name.",
+      "duplicateName": "A class with this name exists."
+    }
   }
 }

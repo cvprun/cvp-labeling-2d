@@ -1,8 +1,72 @@
 {
   "app": {
-    "title": "이미지 · 동영상 라벨링"
+    "title": "이미지 · 동영상 라벨링",
+    "repository": "저장소"
+  },
+  "common": {
+    "cancel": "취소",
+    "close": "닫기"
+  },
+  "topbar": {
+    "sample": "샘플",
+    "allSamples": "샘플 목록 ({{count}})",
+    "addFiles": "파일 추가",
+    "exportSample": "이 샘플 내보내기",
+    "exportAll": "모두 내보내기",
+    "clearAll": "모두 지우기",
+    "language": "언어",
+    "theme": "테마"
+  },
+  "theme": {
+    "light": "밝게",
+    "dark": "어둡게",
+    "system": "시스템"
   },
   "empty": {
-    "hint": "파일을 이곳에 끌어다 놓으면 라벨링을 시작합니다. 파일은 브라우저 밖으로 나가지 않습니다."
+    "hint": "파일을 이곳에 끌어다 놓으면 라벨링을 시작합니다. 파일은 브라우저 밖으로 나가지 않습니다.",
+    "formats": "받는 형식: 이미지(PNG · JPEG · WebP · BMP · GIF), 동영상(MP4 · WebM · MOV). 폴더도 놓을 수 있습니다.",
+    "resume": "내보낸 cvp.json 을 원본 파일과 함께 놓으면 이어서 작업합니다.",
+    "memory": "작업은 이 탭의 메모리에만 있습니다. 새로 고치거나 닫기 전에 내보내세요."
+  },
+  "drop": {
+    "overlay": "놓으면 파일을 엽니다"
+  },
+  "samples": {
+    "title": "샘플 목록",
+    "video": "동영상",
+    "labels_one": "라벨 {{count}}개",
+    "labels_other": "라벨 {{count}}개"
+  },
+  "intake": {
+    "added_one": "샘플 {{count}}개를 더했습니다.",
+    "added_other": "샘플 {{count}}개를 더했습니다.",
+    "duplicates_one": "같은 이름의 샘플 {{count}}개는 건너뛰었습니다.",
+    "duplicates_other": "같은 이름의 샘플 {{count}}개는 건너뛰었습니다.",
+    "skipped_one": "파일 {{count}}개를 열지 못했습니다: {{files}}",
+    "skipped_other": "파일 {{count}}개를 열지 못했습니다: {{files}}",
+    "labels_one": "라벨 {{count}}개를 불러왔습니다.",
+    "labels_other": "라벨 {{count}}개를 불러왔습니다.",
+    "unmatched_one": "맞는 샘플이 없는 라벨 {{count}}개는 건너뛰었습니다.",
+    "unmatched_other": "맞는 샘플이 없는 라벨 {{count}}개는 건너뛰었습니다.",
+    "nothing": "열 수 있는 파일이 없습니다.",
+    "reason": {
+      "unsupported": "모르는 형식",
+      "readFailed": "읽기 실패",
+      "notCvp": "CVP 파일이 아님"
+    }
+  },
+  "export": {
+    "done": "{{file}} 을 내려받았습니다."
+  },
+  "clear": {
+    "title": "모두 지우시겠습니까?",
+    "description": "샘플 · 클래스 · 라벨을 모두 지웁니다. 내보내지 않은 작업은 되돌릴 수 없습니다.",
+    "confirm": "모두 지우기"
+  },
+  "classes": {
+    "error": {
+      "emptyName": "이름을 적으세요.",
+      "duplicateName": "같은 이름의 클래스가 있습니다."
+    }
   }
 }
