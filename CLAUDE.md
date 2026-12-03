@@ -22,7 +22,15 @@ cvp-labeling-2d: 이미지 · 동영상 라벨링 편집기 npm 라이브러리(
 - `src/`(라이브러리)는 `@/…`(자기 `src/`)와 npm 패키지만 가져온다. 상대 경로 · `~/…` · 자기 패키지 이름은 안 된다
 - `demo/`(데모 앱)는 `~/…`(자기 `demo/`) · 자기 패키지 이름(공개 진입점) · npm 패키지만 가져온다
 - ESLint 와 `src/boundary.test.ts` 가 지킨다. 자세한 것은 [데모 앱 안내서](docs/guides/demo-app.md)
+- 편집기의 host 포트를 바꾸면 [host 포트 안내서](docs/guides/host-port.md) · `src/host/fake-host.ts` · `demo/host/host.ts` 를 함께 고친다
+- 첫 화면이 읽는 데모 모듈은 라이브러리를 가져오지 않는다(Konva 가 첫 화면에 실린다). [데모 앱 안내서](docs/guides/demo-app.md) 의 "덩어리"
 - 데모 앱의 데이터는 메모리에만 있다. 서버 호출을 더하지 않는다
+
+## 시험
+
+- 라이브러리 시험은 `src/**/*.test.{ts,tsx}`, 데모 시험은 `demo/**/*.test.{ts,tsx}` 다(vitest 프로젝트 `lib` · `demo`)
+- E2E(`e2e-tests/`)는 `dist/` 를 `wrangler pages dev` 로 띄워 돈다. 모든 시험이 콘솔 오류 · 경고 · CSP 위반 0 을 본다. 준비물은 `e2e-tests/files/make.mjs`(ffmpeg)가 만들고 결과 파일을 커밋한다
+- 편집기 코드의 출처와 기준 커밋은 [이식 기준](docs/guides/origin.md) 에 있다
 
 ## 글
 
