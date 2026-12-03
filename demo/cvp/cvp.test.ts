@@ -267,6 +267,37 @@ describe('CVP round trip', () => {
     expect(state.loadRevision).toBe(1);
   });
 
+  it('keeps a class without a hotkey and gives one to a class from labeling', () => {
+    const store = createStore<DemoState>({...EMPTY_STATE, samples: [IMAGE]});
+    applyCvp(
+      store,
+      parseCvpJson({
+        classes: [
+          {name: 'none', hotkey: null},
+          {name: 'labeling', color: '#123456'},
+        ],
+        annotations: [
+          {
+            sample_name: 'street.png',
+            class_name: 'none',
+            geometry_type: 'point',
+            geometry: {x: 1, y: 2},
+          },
+          {
+            sample_name: 'street.png',
+            class_name: 'labeling',
+            geometry_type: 'point',
+            geometry: {x: 3, y: 4},
+          },
+        ],
+      })
+    );
+    expect(store.getState().classes.map(c => [c.name, c.hotkey])).toEqual([
+      ['none', null],
+      ['labeling', '1'],
+    ]);
+  });
+
   it('keeps existing classes and counts labels without a sample', () => {
     const text = JSON.stringify(buildCvp(SOURCE, {now: NOW}));
     const existing = cls('mine', 'rectangle', 'rectangle', {color: '#000000'});
@@ -301,6 +332,9 @@ describe('parseCvpJson', () => {
       ],
     });
     expect(parsed.classHints).toEqual({a: {}});
+    expect(
+      parseCvpJson({classes: [{name: 'b', hotkey: null}], annotations: []}).classHints
+    ).toEqual({b: {hotkey: null}});
     expect(parsed.samples.map(s => [s.name, s.items.length])).toEqual([
       ['empty.png', 0],
       ['x.png', 1],

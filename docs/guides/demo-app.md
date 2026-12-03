@@ -33,6 +33,9 @@
 7. 편집기가 자동 저장하면 스토어의 어노테이션이 바뀌고 "내보내지 않은 작업" 이 켜진다. 이 동안 탭을 닫거나 새로
    고치면 브라우저가 묻는다. "모두 내보내기" 가 이를 끈다("이 샘플 내보내기" 는 끄지 않는다)
 
+샘플을 옮겨도 편집기를 다시 만들지 않는다(`EditorScreen` 의 `key` 는 `loadRevision` 뿐이다). labeling 의 화면과
+같다. CVP 를 읽으면 다시 만든다.
+
 ## host 포트 구현
 
 | 항목                                                                       | 데모의 값                                                                         |
@@ -49,7 +52,8 @@
 
 `build.ts` 는 labeling.cvp.run 의 CVP 내보내기와 같은 꼴에 어노테이션의 `track_id` 와 클래스의 `hotkey` 를 더한다.
 클래스의 `settings` 에는 키포인트 뼈대가 있다. `parse.ts` 는 이 칸들을 읽고 모르는 칸은 무시한다. 클래스는 이름으로
-맞추고, 없으면 힌트(색 · 도형 · 설정 · 단축키)로 만든다.
+맞추고, 없으면 힌트(색 · 도형 · 설정 · 단축키)로 만든다. 단축키가 `null` 이면 단축키 없는 클래스로, 칸이
+없으면(labeling 의 CVP) 빈 단축키를 준다.
 
 ## 경계
 
@@ -67,8 +71,11 @@ ESLint `no-restricted-imports` 가 편집 중에 알리고, `src/boundary.test.t
 
 첫 화면(빈 화면 · 샘플 목록)은 React 와 데모 코드만 받는다. 편집기 화면 · Konva · dnd-kit 은 처음 샘플을 열 때
 받는다. 그래서 첫 화면이 읽는 모듈(`demo/i18n/` 등)은 라이브러리를 가져오지 않는다. 라이브러리 진입점을 하나라도
-가져오면 부수 효과가 있는 Konva 까지 첫 화면에 실린다. `vite.config.ts` 의 `codeSplitting.groups` 는 React 를
-먼저 떼어 내고(그러지 않으면 Konva 그룹이 React 를 끌어간다) Konva · dnd-kit 을 따로 둔다.
+가져오면 부수 효과가 있는 Konva 까지 첫 화면에 실린다. 덩어리 나누기는 `package.json` 의 `config.demoChunks` 에
+둔다(`vite.config.ts` 는 세 저장소에서 같은 파일이고 `scripts/package-info.mjs` 가 이 값을 `codeSplitting.groups` 로
+바꾼다). React 를 먼저 떼어 내고(그러지 않으면 Konva 그룹이 React 를 끌어간다) Konva(`konva` · `react-konva` ·
+`react-reconciler` · `its-fine`) · dnd-kit 을 따로 둔다. 가장 큰 덩어리는 편집기 화면(~445 kB)이라 조각 한도는 Vite
+기본 500 그대로다.
 
 ## 부수 효과
 

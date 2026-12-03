@@ -9,6 +9,10 @@ export interface PackageInfo {
   externals: string[];
   devPort: number;
   previewPort: number;
+  /** 데모 앱 빌드의 `codeSplitting.groups`(`config.demoChunks`). 비면 나누지 않는다. */
+  demoChunkGroups: {name: string; test: RegExp}[];
+  /** 데모 앱 빌드의 `chunkSizeWarningLimit`(kB, `config.demoChunkSizeWarningLimit`, 기본 500). */
+  demoChunkSizeWarningLimit: number;
 }
 
 export function packageInfo(root: string): PackageInfo;

@@ -135,6 +135,17 @@
   },
   "config": {
     "devPort": 48912,
-    "previewPort": 48922
+    "previewPort": 48922,
+    "demoChunks": {
+      "konva": [
+        "konva",
+        "react-konva",
+        "react-reconciler",
+        "its-fine"
+      ],
+      "dnd-kit": [
+        "@dnd-kit"
+      ]
+    }
   }
 }

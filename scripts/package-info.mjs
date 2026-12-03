@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 
 /**
- * package.json 에서 라이브러리 진입점 · 의존성 · 포트를 읽는다. 빌드 설정(vite · vitest · 라이브러리 빌드)과
+ * package.json 에서 라이브러리 진입점 · 의존성 · 포트 · 데모 앱의 덩어리 나누기를 읽는다. 빌드 설정(vite · vitest · 라이브러리 빌드)과
  * 점검 스크립트가 같은 값을 쓴다. 세 저장소에서 같은 파일이다(docs/guides/publishing.md).
  */
 export function packageInfo(root) {
@@ -29,7 +29,34 @@ export function packageInfo(root) {
     externals,
     devPort: pkg.config.devPort,
     previewPort: pkg.config.previewPort,
+    demoChunkGroups: chunkGroups(pkg.config.demoChunks ?? {}),
+    demoChunkSizeWarningLimit: pkg.config.demoChunkSizeWarningLimit ?? 500,
   };
+}
+
+const escapeRegExp = text => text.replace(/[/\\^$*+?.()|[\]{}]/g, '\\$&');
+
+/**
+ * 데모 앱 빌드의 `codeSplitting.groups`. `config.demoChunks` 는 덩어리 이름 → 패키지 경로 목록이다(예:
+ * `{"three": ["three/build"]}` 는 `node_modules/three/build/` 아래를 `three` 덩어리로 뗀다). 덩어리를 하나라도
+ * 떼면 React 를 맨 앞에 둔다. 앞의 그룹이 먼저 가져가므로, 그러지 않으면 뒤 그룹이 의존성인 React 까지 끌어가고 첫
+ * 화면이 그 덩어리를 받는다. 저장소마다 무엇을 왜 떼는지는 docs/guides/demo-app.md 의 "덩어리" 에 있다.
+ */
+function chunkGroups(demoChunks) {
+  const groups = Object.entries(demoChunks).map(([name, paths]) => {
+    const alternatives = paths.map(path =>
+      path.split('/').map(escapeRegExp).join('[\\\\/]')
+    );
+    return {
+      name,
+      test: new RegExp(`node_modules[\\\\/](?:${alternatives.join('|')})[\\\\/]`),
+    };
+  });
+  if (groups.length === 0) return [];
+  return [
+    {name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/},
+    ...groups,
+  ];
 }
 
 /** 패키지 이름 또는 그 하위 경로인가. */

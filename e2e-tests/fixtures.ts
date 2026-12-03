@@ -5,9 +5,17 @@ export interface PageProblems {
   errors: string[];
 }
 
+/**
+ * 헤드리스 Chromium 의 소프트웨어 WebGL(SwiftShader)이 GPU 선택(`readPixels`)마다 남기는 드라이버 성능 알림. 앱의
+ * 오류가 아니고 GPU 가 있는 브라우저에는 없다. 이 한 줄만 거른다.
+ */
+const SWIFTSHADER_STALL =
+  /^\[\.WebGL-[^\]]+\]GL Driver Message \(OpenGL, Performance, .*GPU stall due to ReadPixels( \(this message will no longer repeat\))?$/;
+
 async function watchProblems(page: Page): Promise<PageProblems> {
   const problems: PageProblems = {errors: []};
   page.on('console', message => {
+    if (message.type() === 'warning' && SWIFTSHADER_STALL.test(message.text())) return;
     // 경고도 오류와 같이 본다.
     if (message.type() === 'error' || message.type() === 'warning') {
       problems.errors.push(`console ${message.type()}: ${message.text()}`);

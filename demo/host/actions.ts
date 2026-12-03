@@ -317,9 +317,11 @@ export function applyCvp(store: DemoStore, parsed: ParsedCvp): ApplyCvpResult {
       if (found) return found;
       const hint = parsed.classHints[name] ?? {};
       const hotkey =
-        hint.hotkey && !classes.some(c => c.hotkey === hint.hotkey)
-          ? hint.hotkey
-          : nextHotkey(classes);
+        hint.hotkey === null
+          ? null
+          : hint.hotkey && !classes.some(c => c.hotkey === hint.hotkey)
+            ? hint.hotkey
+            : nextHotkey(classes);
       const cls: ClassRow = {
         id: newId(),
         dataset_id: DATASET_ID,

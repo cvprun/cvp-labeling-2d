@@ -19,7 +19,8 @@ export interface CvpClassHint {
   color?: string;
   geometry_type?: string;
   settings?: Record<string, unknown>;
-  hotkey?: string;
+  /** null 이면 단축키가 없는 클래스다. 칸이 없으면(labeling 의 CVP) 빈 단축키를 준다. */
+  hotkey?: string | null;
 }
 
 export interface CvpDiagnostic {
@@ -74,6 +75,8 @@ export function parseCvpJson(json: unknown): ParsedCvp {
     }
     if (typeof cls.hotkey === 'string' && /^[0-9]$/.test(cls.hotkey)) {
       hint.hotkey = cls.hotkey;
+    } else if (cls.hotkey === null) {
+      hint.hotkey = null;
     }
     classHints[cls.name] = hint;
   }
