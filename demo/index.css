@@ -1,0 +1,11 @@
+/* 데모 앱의 CSS. 라이브러리의 화면 토큰(theme.css)을 그대로 쓴다. 클래스는 src/ · demo/ 에서 찾는다. */
+@import 'tailwindcss' source(none);
+@import '../src/styles/theme.css';
+@source '../src';
+@source '.';
+
+html,
+body,
+#root {
+  height: 100%;
+}

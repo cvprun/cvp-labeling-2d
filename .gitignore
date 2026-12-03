@@ -1,0 +1,26 @@
+# 의존성 · 저장소 안의 Node 런타임(n-exec 가 설치한다)
+node_modules/
+.node/
+.n/
+
+# 빌드 결과: 데모 앱(dist) · 라이브러리(dist-lib) · Storybook
+dist/
+dist-lib/
+storybook-static/
+*.tsbuildinfo
+*.tgz
+
+# 시험 결과
+coverage/
+playwright-report/
+test-results/
+.pack-smoke/
+
+# Cloudflare(wrangler pages dev)
+.wrangler/
+
+# 로그 · 환경 · OS
+*.log
+.env
+.env.*
+.DS_Store

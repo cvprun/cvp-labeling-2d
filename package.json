@@ -1,0 +1,140 @@
+{
+  "name": "@cvprun/labeling-2d",
+  "version": "0.1.0",
+  "description": "Image and video labeling editor for React, with a server-less demo app.",
+  "license": "MIT",
+  "author": "cvprun",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cvprun/cvp-labeling-2d.git"
+  },
+  "homepage": "https://github.com/cvprun/cvp-labeling-2d#readme",
+  "bugs": {
+    "url": "https://github.com/cvprun/cvp-labeling-2d/issues"
+  },
+  "keywords": [
+    "labeling",
+    "annotation",
+    "image",
+    "video",
+    "computer-vision",
+    "react"
+  ],
+  "files": [
+    "dist-lib"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist-lib/index.d.ts",
+      "import": "./dist-lib/index.js"
+    },
+    "./overlay": {
+      "types": "./dist-lib/overlay.d.ts",
+      "import": "./dist-lib/overlay.js"
+    },
+    "./style.css": "./dist-lib/style.css",
+    "./theme.css": "./dist-lib/theme.css",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "build:lib": "node scripts/build-lib.mjs",
+    "preview": "wrangler pages dev dist --port 48922 --ip 127.0.0.1 --compatibility-date 2026-11-29",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest",
+    "e2e": "playwright test",
+    "storybook:dev": "storybook dev -p 6012 --no-open",
+    "storybook:build": "storybook build --quiet",
+    "pack:check": "node scripts/pack-check.mjs"
+  },
+  "peerDependencies": {
+    "i18next": ">=25",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-i18next": ">=15",
+    "sonner": "^2.0.0"
+  },
+  "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/modifiers": "^9.0.0",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@radix-ui/react-checkbox": "^1.3.7",
+    "@radix-ui/react-context-menu": "^2.3.0",
+    "@radix-ui/react-dialog": "^1.3.1",
+    "@radix-ui/react-label": "^2.1.8",
+    "@radix-ui/react-popover": "^1.1.15",
+    "@radix-ui/react-select": "^2.4.1",
+    "@radix-ui/react-separator": "^1.1.8",
+    "@radix-ui/react-slider": "^1.6.1",
+    "@radix-ui/react-slot": "^1.2.4",
+    "@radix-ui/react-switch": "^1.2.6",
+    "@radix-ui/react-tabs": "^1.1.13",
+    "@radix-ui/react-tooltip": "^1.2.8",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "cmdk": "^1.1.1",
+    "konva": "^10.2.5",
+    "lucide-react": "^1.66.0",
+    "react-konva": "^19.2.3",
+    "tailwind-merge": "^3.7.0",
+    "zundo": "^2.3.0",
+    "zustand": "^5.0.12"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
+    "@storybook/addon-a11y": "^10.6.5",
+    "@storybook/addon-docs": "^10.6.5",
+    "@storybook/react-vite": "^10.6.5",
+    "@tailwindcss/cli": "^4.3.3",
+    "@tailwindcss/vite": "^4.3.3",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.8",
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "eslint": "^10.14.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.7",
+    "eslint-plugin-storybook": "^10.6.5",
+    "globals": "^17.14.0",
+    "i18next": "^26.7.1",
+    "i18next-browser-languagedetector": "^8.3.0",
+    "jsdom": "^30.1.3",
+    "prettier": "^3.9.10",
+    "publint": "^0.3.25",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-i18next": "^17.1.11",
+    "sonner": "^2.0.7",
+    "storybook": "^10.6.5",
+    "tailwindcss": "^4.3.3",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.72.1",
+    "vite": "^8.3.5",
+    "vitest": "^5.0.5",
+    "wrangler": "^4.156.1"
+  },
+  "config": {
+    "devPort": 48912,
+    "previewPort": 48922
+  }
+}

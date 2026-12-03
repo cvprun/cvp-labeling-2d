@@ -1,0 +1,11 @@
+dist/
+dist-lib/
+storybook-static/
+node_modules/
+.node/
+.n/
+.wrangler/
+.pack-smoke/
+playwright-report/
+test-results/
+package-lock.json

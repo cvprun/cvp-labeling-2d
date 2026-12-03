@@ -1,0 +1,8 @@
+{
+  "app": {
+    "title": "Image and video labeling"
+  },
+  "empty": {
+    "hint": "Drop files here to start labeling. Files never leave your browser."
+  }
+}

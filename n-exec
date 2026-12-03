@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+
+ROOT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" || exit; pwd)
+
+N_PREFIX="$ROOT_DIR/.node"
+N_DIR="$ROOT_DIR/.n"
+N_EXE="$N_DIR/n"
+NODE_EXE="$N_PREFIX/bin/node"
+NODE_VERSION=24.22.2
+# n 은 검토한 커밋 하나(v11.0.0 태그가 가리키는 커밋)에 고정하고, 쓸 때마다 sha256 을 확인한다.
+# 올릴 때는 새 커밋의 bin/n 을 검토하고 두 값을 함께 바꾼다.
+N_COMMIT=f2fa928b6abc85c35455a929246330729e0febc3
+N_SHA256=01b945705082179c7786175555d3b8fa0908ede6feb92353837a6bf7ca4c73df
+ENV_EXPORT_REGEX='^[ \t]*export[ \t]*[_a-zA-Z0-9]+=.*$'
+
+sha256_of() {
+    if command -v sha256sum > /dev/null; then
+        sha256sum "$1" | cut -d ' ' -f 1
+    else
+        shasum -a 256 "$1" | cut -d ' ' -f 1
+    fi
+}
+
+# 내려받은 뒤에 바뀌었거나 처음부터 다른 파일이면 실행하지 않는다.
+n_verified() {
+    [[ -f "$N_EXE" && ! -L "$N_EXE" && -x "$N_EXE" ]] && [[ "$(sha256_of "$N_EXE")" == "$N_SHA256" ]]
+}
+
+if [[ ! -d "$N_DIR" ]]; then
+    mkdir -vp "$N_DIR"
+fi
+if ! n_verified; then
+    rm -f "$N_EXE"
+    N_TMP=$(mktemp "$N_DIR/n.XXXXXX") || exit 1
+    if ! curl --fail --silent --show-error --location --proto '=https' \
+        "https://raw.githubusercontent.com/tj/n/$N_COMMIT/bin/n" -o "$N_TMP"; then
+        rm -f "$N_TMP"
+        echo "Could not download n at commit $N_COMMIT"
+        exit 1
+    fi
+    if [[ "$(sha256_of "$N_TMP")" != "$N_SHA256" ]]; then
+        rm -f "$N_TMP"
+        echo "n checksum mismatch, refusing to run it"
+        exit 1
+    fi
+    chmod +x "$N_TMP" && mv -f "$N_TMP" "$N_EXE"
+fi
+if ! n_verified; then
+    echo "Could not verify the n command on path '$N_EXE'"
+    exit 1
+fi
+
+if [[ ! -x "$NODE_EXE" ]]; then
+    echo "Could not find executable node command on path '$NODE_EXE'"
+    echo "Install node $NODE_VERSION ..."
+
+    N_PREFIX="$N_PREFIX" "$N_EXE" install "$NODE_VERSION"
+
+    CODE=$?
+    if [[ $CODE -ne 0 ]]; then
+        echo "Node $NODE_VERSION installation failed: $CODE"
+        exit $CODE
+    fi
+fi
+
+# Read `.env` variables
+if [[ -f "$ROOT_DIR/.env" ]]; then
+    while read -r line; do
+        if echo "$line" | grep -q -E "$ENV_EXPORT_REGEX"; then
+            eval "$line"
+        else
+            eval "export $line"
+        fi
+    done < "$ROOT_DIR/.env"
+fi
+
+export PATH="$N_PREFIX/bin:$PATH"
+N_PREFIX="$N_PREFIX" "$N_EXE" exec "$NODE_VERSION" "$@"

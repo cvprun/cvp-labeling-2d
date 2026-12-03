@@ -1,0 +1,41 @@
+# 점검(형식 · 린트 · 빌드 두 갈래 · 패키지 · Storybook · 시험 · E2E). 데모 앱의 배포는 Cloudflare Pages 의
+# Git 연동이 맡고, npm 게시는 publish.yml 이 맡는다(docs/guides/publishing.md).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run build
+      - run: npm run pack:check
+      - run: npm run storybook:build
+      - run: npm test -- run
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7

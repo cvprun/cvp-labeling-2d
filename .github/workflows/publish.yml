@@ -1,0 +1,40 @@
+# v* 태그를 밀면 점검 뒤 npm 에 게시한다. 인증은 npm Trusted Publishing(OIDC)이라 토큰 비밀이 없다
+# (docs/guides/publishing.md). 태그와 package.json 의 version 이 다르면 실패한다.
+name: publish
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      - name: Check that the tag matches package.json
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "태그 $GITHUB_REF_NAME 와 package.json 의 version $version 이 다르다." >&2
+            exit 1
+          fi
+      - run: npm ci --no-audit --no-fund
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run build
+      - run: npm run pack:check
+      - run: npm test -- run
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - run: npm run build:lib
+      - run: npm publish --access public

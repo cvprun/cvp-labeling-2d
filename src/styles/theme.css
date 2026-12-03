@@ -1,0 +1,488 @@
+/*
+ * 편집기의 화면 토큰(CSS 변수 · 다크 변형 · Tailwind 테마 · 유틸리티). Tailwind v4 의 원본 CSS 다.
+ * Tailwind 를 쓰는 소비자는 자기 CSS 에서 `@import 'tailwindcss'` 다음에 이 파일을 가져오고 `@source` 로
+ * 패키지를 더한다. Tailwind 를 쓰지 않는 소비자는 컴파일된 `style.css` 를 쓴다(README).
+ * 값은 labeling.cvp.run 의 src/react-app/index.css 와 같다.
+ */
+
+/*
+ * 다크 모드. 사용자가 고른 테마는 <html> 의 .light · .dark 클래스로 오고(lib/theme.ts),
+ * 고르지 않았으면(system) OS 설정을 따른다. 미디어 쿼리 쪽이 CSS 에 있으므로
+ * 스크립트가 돌기 전 첫 화면도 OS 설정과 맞다.
+ */
+@custom-variant dark {
+  &:where(.dark, .dark *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not(.light), :root:not(.light) *) {
+      @slot;
+    }
+  }
+}
+
+/* 토큰 값은 app.cvp.run 의 src/react-app/index.css 와 같다. 두 서비스가 한 제품처럼 보이게 한다. */
+:root {
+  font-family:
+    'Noto Sans KR',
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+
+  font-feature-settings:
+    'rlig' 1,
+    'calt' 1,
+    'ss01' 1;
+
+  color-scheme: light;
+
+  --radius: 0.375rem;
+  --background: #fafafa;
+  --foreground: #171717;
+  --card: #ffffff;
+  --card-foreground: #171717;
+  --popover: #ffffff;
+  --popover-foreground: #171717;
+  --primary: #171717;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #171717;
+  --muted: #f5f5f5;
+  --muted-foreground: #4d4d4d;
+  --accent: #f5f5f5;
+  --accent-foreground: #171717;
+  --destructive: #ee0000;
+  --destructive-foreground: #ffffff;
+  /* 붉은 글자. --destructive(#ee0000)는 흰 바탕에서 4.5:1 에 못 미친다. app.cvp.run 팔레트의 error-deep 이다. */
+  --danger-text: #c50000;
+  --border: #ebebeb;
+  --input: #ebebeb;
+  --ring: #171717;
+  /* 사이드바는 본문(#fafafa)보다 한 단계 들어간 면이다. 값은 app.cvp.run 과 같다. */
+  --sidebar: #f5f5f5;
+  --sidebar-foreground: #171717;
+  --sidebar-primary: #171717;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #ebebeb;
+  --sidebar-accent-foreground: #171717;
+  --sidebar-border: #e5e5e5;
+  --sidebar-ring: #171717;
+
+  /* 라벨링 화면이 쓰는 보조 토큰. 값은 app.cvp.run 과 같다(차트 · 링크 · 경고 · 선택 · 로딩 골격). */
+  --chart-1: #171717;
+  --chart-2: #0070f3;
+  --chart-3: #7928ca;
+  --chart-4: #ff0080;
+  --chart-5: #50e3c2;
+  --ink-body: #4d4d4d;
+  --ink-mute: #888888;
+  --hairline-strong: #a1a1a1;
+  --link: #0070f3;
+  --link-deep: #0761d1;
+  --link-bg-soft: #d3e5ff;
+  --warning: #f5a623;
+  --warning-soft: #ffefcf;
+  --warning-deep: #ab570a;
+  --error-soft: #f7d4d6;
+  --error-deep: #c50000;
+  --violet: #7928ca;
+  --cyan: #50e3c2;
+  --highlight-pink: #ff0080;
+  --selection-bg: #171717;
+  --selection-fg: #f2f2f2;
+  /* 로딩 골격의 흐르는 빛(.skeleton-shimmer). 카드와 페이지 어느 쪽 위에서도 막대가 보이는 단계다. */
+  --shimmer-base: #efefef;
+  --shimmer-highlight: #e1e1e1;
+  --shimmer-faint: rgb(0 0 0 / 0.04);
+  /* 자동 아이콘(lib/auto-icon.ts). hue 는 프로젝트마다 해시로 정하고 명도 · 채도는 여기서 고정해
+     어느 hue 에서도 배경 · 전경 대비가 같다. 채도는 가장 불리한 hue 에서도 sRGB 안에 드는 값까지만
+     올린다. 넘으면 브라우저마다 색역 매핑이 달라 같은 프로젝트가 엔진별로 다른 색이 된다.
+     값은 app.cvp.run 과 같고 auto-icon-tokens.test.ts 가 두 조건을 강제한다. */
+  --auto-icon-bg-l: 0.88;
+  --auto-icon-bg-c: 0.055;
+  --auto-icon-fg-l: 0.42;
+  --auto-icon-fg-c: 0.068;
+
+  @variant dark {
+    color-scheme: dark;
+    --background: #1a1a1a;
+    --foreground: #ededed;
+    --card: #1f1f1f;
+    --card-foreground: #ededed;
+    --popover: #242424;
+    --popover-foreground: #ededed;
+    --primary: #ededed;
+    --primary-foreground: #1a1a1a;
+    --secondary: #292929;
+    --secondary-foreground: #ededed;
+    --muted: #262626;
+    --muted-foreground: #a1a1a1;
+    --accent: #2e2e2e;
+    --accent-foreground: #ededed;
+    --destructive: #db373a;
+    --destructive-foreground: #ffffff;
+    --danger-text: #ff6b6b;
+    --border: #3d3d3d;
+    --input: #454545;
+    --ring: #52a8ff;
+    --sidebar: #141414;
+    --sidebar-foreground: #ededed;
+    --sidebar-primary: #ededed;
+    --sidebar-primary-foreground: #1a1a1a;
+    --sidebar-accent: #262626;
+    --sidebar-accent-foreground: #ededed;
+    --sidebar-border: #2e2e2e;
+    --sidebar-ring: #52a8ff;
+    --chart-1: #ededed;
+    --chart-2: #52a8ff;
+    --chart-3: #bf7af0;
+    --chart-4: #ff4c8d;
+    --chart-5: #50e3c2;
+    --ink-body: #a1a1a1;
+    --ink-mute: #7d7d7d;
+    --hairline-strong: #454545;
+    --link: #52a8ff;
+    --link-deep: #8fc7ff;
+    --link-bg-soft: #10253f;
+    --warning: #f7b955;
+    --warning-soft: #341f0a;
+    --warning-deep: #ffd799;
+    --error-soft: #3a0f11;
+    --error-deep: #ff6166;
+    --violet: #bf7af0;
+    --cyan: #50e3c2;
+    --highlight-pink: #ff4c8d;
+    --selection-bg: #2e2e2e;
+    --selection-fg: #ededed;
+    --shimmer-base: #2a2a2a;
+    --shimmer-highlight: #383838;
+    --shimmer-faint: rgb(255 255 255 / 0.05);
+    /* 카드(#1f1f1f) 바로 위인 명도 0.34 면 칩이 충분히 드러난다. 0.33 아래로는 시안 계열 hue 가
+       채도 0.058 을 sRGB 밖으로 밀어낸다. 전경 명도 0.78 은 채도 0.108 을 sRGB 안에 담는 값이다. */
+    --auto-icon-bg-l: 0.34;
+    --auto-icon-bg-c: 0.058;
+    --auto-icon-fg-l: 0.78;
+    --auto-icon-fg-c: 0.108;
+  }
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-danger-text: var(--danger-text);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+/* 글자 다듬기도 app.cvp.run 과 같다. 자간을 살짝 좁히고 제목은 더 좁힌다. */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    letter-spacing: -0.011em;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.022em;
+    font-feature-settings:
+      'ss01' 1,
+      'cv11' 1;
+  }
+}
+
+/* 작은 대문자 머리말. app.cvp.run 의 .label-eyebrow 와 같다. */
+@utility label-eyebrow {
+  font-size: 0.6875rem;
+  line-height: 1;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+/* 사이드바 묶음 제목. app.cvp.run 의 .label-section 과 같다. */
+@utility label-section {
+  font-size: 0.6875rem;
+  line-height: 1;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+/* 큰 제목의 자간을 좁힌다. app.cvp.run 의 .display-tight 와 같다. */
+@utility display-tight {
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-weight: 400;
+}
+
+/*
+ * 페이지 틀. PageContainer 와 편집기 헤더 바가 같은 값으로 여백을 잡는다. 값은 app.cvp.run 과 같다.
+ */
+:root {
+  --page-gutter-x: 1rem;
+  --page-pad-top: 1.5rem;
+  --page-pad-bottom: 3rem;
+}
+@media (width >= 40rem) {
+  :root {
+    --page-gutter-x: 1.5rem;
+  }
+}
+@media (width >= 48rem) {
+  :root {
+    --page-pad-bottom: 4rem;
+  }
+}
+@media (width >= 64rem) {
+  :root {
+    --page-gutter-x: 2rem;
+  }
+}
+
+@layer utilities {
+  .hairline-divider {
+    height: 1px;
+    width: 100%;
+    background-color: var(--border);
+  }
+  /* 숫자 입력의 기본 증감 단추를 숨긴다. 직접 만든 증감 단추와 함께 쓴다. */
+  .no-native-spinner::-webkit-inner-spin-button,
+  .no-native-spinner::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .no-native-spinner {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+}
+
+/* 스크롤은 되지만 스크롤바는 그리지 않는다. 넘친다는 사실이 눈에 보이는 목록에만 쓴다. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/*
+ * 로딩 골격. 결과가 들어올 자리에 같은 모양의 막대를 미리 그리고 밝은 띠를 흘린다.
+ * components/feedback/ShimmerBlock 이 쓴다(app.cvp.run 의 로딩 표시 규칙과 같다).
+ */
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+.skeleton-shimmer {
+  background-color: var(--shimmer-base);
+  background-image: linear-gradient(
+    90deg,
+    var(--shimmer-base) 40%,
+    var(--shimmer-highlight) 50%,
+    var(--shimmer-base) 60%
+  );
+  background-size: 300% 100%;
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
+/* 차트 골격. 바탕색이 없어 아래 격자가 비친다. */
+.skeleton-shimmer-faint {
+  background-image: linear-gradient(
+    90deg,
+    transparent 40%,
+    var(--shimmer-faint) 50%,
+    transparent 60%
+  );
+  background-size: 300% 100%;
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
+/* 끝을 모르는 진행 막대. 2px 줄 안에서 짧은 띠가 왼쪽에서 오른쪽으로 지나간다. */
+@keyframes progress-indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+
+.progress-indeterminate {
+  animation: progress-indeterminate 1.4s ease-in-out infinite;
+}
+
+/* 움직임 줄이기. 골격은 평평한 막대가 되고 Tailwind 의 회전 · 깜빡임 · 파문도 멈춘다. */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer,
+  .skeleton-shimmer-faint,
+  .progress-indeterminate,
+  .animate-spin,
+  .animate-pulse,
+  .animate-ping {
+    animation: none;
+  }
+}
+
+/*
+ * 표 → 카드 스택. 표 폭 32rem 미만에서 행 하나가 카드 한 장이 된다. TableShell 이 `.table-stack` 과
+ * `table` 컨테이너를 만든다. 칸의 자리는 `data-stack`(lead · title · meta · line · actions · off)으로 정한다.
+ */
+.table-stack {
+  container-type: inline-size;
+  container-name: table;
+}
+.table-list thead tr,
+.table-list thead tr:hover {
+  background-color: color-mix(in oklab, var(--muted) 50%, transparent);
+}
+.table-matrix {
+  container-type: inline-size;
+  container-name: table;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.table-matrix > div {
+  overflow: visible;
+}
+.table-matrix :is(thead, tbody) tr > :first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background-color: var(--card);
+}
+.table-matrix:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@container table (width < 32rem) {
+  .table-stack thead {
+    display: none;
+  }
+  .table-stack table,
+  .table-stack tbody {
+    display: block;
+  }
+  .table-stack tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.5rem;
+    padding: 0.75rem 1rem;
+  }
+  .table-stack tbody tr::after {
+    content: '';
+    order: 1;
+    flex-basis: 100%;
+    height: 0;
+  }
+  .table-stack tbody td {
+    display: block;
+    padding: 0;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .table-stack tbody td[data-stack='title'],
+  .table-stack tbody td:not([data-stack]):first-child {
+    order: 0;
+    flex: 1 1 0%;
+    font-weight: 500;
+  }
+  .table-stack tbody td[data-stack='lead'] {
+    order: -1;
+    flex: 0 0 auto;
+  }
+  .table-stack tbody td[data-stack='actions'] {
+    order: 1;
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+  .table-stack tbody td:is([data-stack='meta'], :not([data-stack]):not(:first-child)) {
+    order: 2;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    color: var(--muted-foreground);
+  }
+  .table-stack
+    tbody
+    td:is([data-stack='meta'], :not([data-stack]):not(:first-child))
+    ~ td:is([data-stack='meta'], :not([data-stack]):not(:first-child)) {
+    border-left: 1px solid var(--border);
+    padding-left: 0.5rem;
+  }
+  .table-stack tbody td[data-stack='line'] {
+    order: 2;
+    flex-basis: 100%;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    color: var(--muted-foreground);
+  }
+  .table-stack tbody td[data-stack='off'] {
+    display: none;
+  }
+  .table-stack tbody td[colspan] {
+    flex-basis: 100%;
+    font-weight: inherit;
+  }
+  .table-stack tbody td[data-label]::before {
+    content: attr(data-label) ' ';
+    opacity: 0.7;
+  }
+}

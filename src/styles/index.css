@@ -1,0 +1,7 @@
+/*
+ * 라이브러리의 컴파일용 CSS. scripts/build-lib.mjs 가 Tailwind CLI 로 dist-lib/style.css 를 만든다.
+ * 클래스는 src/ 의 부품에서만 찾는다.
+ */
+@import 'tailwindcss' source(none);
+@import './theme.css';
+@source '..';

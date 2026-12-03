@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    "noEmit": true,
+    "types": ["vite/client", "@testing-library/jest-dom/vitest"],
+
+    /* 라이브러리(src)는 @/…, 데모 앱(demo)은 ~/… 와 패키지 이름으로 가져온다(docs/guides/demo-app.md). */
+    "paths": {
+      "@/*": ["./src/*"],
+      "~/*": ["./demo/*"],
+      "@cvprun/labeling-2d": ["./src/index.ts"],
+      "@cvprun/labeling-2d/*": ["./src/*"]
+    }
+  },
+  "include": ["src", "demo", ".storybook/preview.tsx"]
+}
