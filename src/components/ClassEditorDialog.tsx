@@ -290,14 +290,17 @@ export default function ClassEditorDialog({
                 <Label htmlFor="class-skeleton-preset">
                   {t('classManager.skeletonPreset')}
                 </Label>
-                <button
-                  type="button"
-                  onClick={() => onManagePresets?.()}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-                >
-                  <PencilRuler className="h-3.5 w-3.5" />
-                  {t('classManager.manageSkeletonPresets')}
-                </button>
+                {/* 프리셋 관리 화면이 없는 host(데모 앱)는 링크를 주지 않는다. */}
+                {onManagePresets && (
+                  <button
+                    type="button"
+                    onClick={onManagePresets}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                  >
+                    <PencilRuler className="h-3.5 w-3.5" />
+                    {t('classManager.manageSkeletonPresets')}
+                  </button>
+                )}
               </div>
               {compatiblePresets.length === 0 ? (
                 <p className="rounded-md border border-dashed border-border px-3 py-2 text-xs text-muted-foreground">

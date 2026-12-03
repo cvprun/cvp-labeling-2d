@@ -147,7 +147,11 @@ function SliderRow({
  * appearance, overlays and 2D guides stacked in a single scroll. Subscribes to
  * the editor store directly. The enclosing tab panel owns the scroll.
  */
-function DisplaySettingsPanel() {
+function DisplaySettingsPanel({
+  showCommentsToggle = true,
+}: {
+  showCommentsToggle?: boolean;
+}) {
   const {t} = useEditorI18n();
   const objectOpacity = useAnnotationEditor(s => s.objectOpacity);
   const showLabels = useAnnotationEditor(s => s.showLabels);
@@ -198,12 +202,15 @@ function DisplaySettingsPanel() {
           checked={showLabels}
           onCheckedChange={setShowLabels}
         />
-        <ToggleRow
-          label={t('annotate.display.comments')}
-          hint={t('annotate.display.commentsHint')}
-          checked={showComments}
-          onCheckedChange={setShowComments}
-        />
+        {/* 코멘트는 host 의 이슈 묶음이 있을 때만 있다. */}
+        {showCommentsToggle && (
+          <ToggleRow
+            label={t('annotate.display.comments')}
+            hint={t('annotate.display.commentsHint')}
+            checked={showComments}
+            onCheckedChange={setShowComments}
+          />
+        )}
       </SettingsSection>
 
       <SettingsSection icon={Frame} title={t('annotate.display.sections.guides')}>

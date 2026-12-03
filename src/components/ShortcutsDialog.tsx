@@ -4,7 +4,13 @@ import {Search} from 'lucide-react';
 
 import {Dialog, DialogContent, DialogHeader, DialogTitle} from '@/ui/dialog';
 import {Input} from '@/ui/input';
-import {shortcutGroupsFor, type EditorKind, type HelpRow} from '@/constants/tools';
+import {
+  ALL_TOOL_FEATURES,
+  shortcutGroupsFor,
+  type EditorKind,
+  type HelpRow,
+  type ToolFeatures,
+} from '@/constants/tools';
 import {useEditorI18n} from '@/i18n/useEditorI18n';
 
 import HelpRowList from '@/components/ToolHelp';
@@ -14,16 +20,23 @@ interface ShortcutsDialogProps {
   onOpenChange: (open: boolean) => void;
   /** Editor kind — only tools and shortcuts of this editor are listed. */
   kind?: EditorKind;
+  /** host 의 선택 묶음. 없는 묶음의 도구 · 단축키 줄은 빠진다. */
+  features?: ToolFeatures;
 }
 
 /** Full keyboard-shortcut reference, grouped by interaction and searchable. */
-function ShortcutsDialog({open, onOpenChange, kind = 'image'}: ShortcutsDialogProps) {
+function ShortcutsDialog({
+  open,
+  onOpenChange,
+  kind = 'image',
+  features = ALL_TOOL_FEATURES,
+}: ShortcutsDialogProps) {
   const {t} = useEditorI18n();
   const [query, setQuery] = useState('');
 
   const groups = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return shortcutGroupsFor(kind)
+    return shortcutGroupsFor(kind, features)
       .map(group => {
         const rows: HelpRow[] = group.rows
           .map(r => ({label: r.label, badges: r.keys}))
@@ -39,7 +52,7 @@ function ShortcutsDialog({open, onOpenChange, kind = 'image'}: ShortcutsDialogPr
         return {titleKey: group.titleKey, rows};
       })
       .filter(g => g.rows.length > 0);
-  }, [query, t, kind]);
+  }, [query, t, kind, features]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

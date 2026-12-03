@@ -240,10 +240,40 @@ export const EDITOR_KIND_TOOLS: Record<EditorKind, readonly EditorTool[]> = {
   ],
 };
 
+/**
+ * host 의 선택 묶음 중 도구 · 단축키에 걸린 것(docs/guides/host-port.md "선택 묶음"). 거짓이면 그 묶음의 도구와
+ * 단축키 창의 줄을 뺀다.
+ */
+export interface ToolFeatures {
+  issues: boolean;
+}
+
+export const ALL_TOOL_FEATURES: ToolFeatures = {issues: true};
+
+/** 묶음이 있어야 보이는 도구. */
+const FEATURE_TOOLS: Partial<Record<EditorTool, keyof ToolFeatures>> = {
+  comment: 'issues',
+};
+
+/** The tools the given editor kind offers, without those of a missing feature. */
+export function kindTools(
+  kind: EditorKind,
+  features: ToolFeatures = ALL_TOOL_FEATURES
+): readonly EditorTool[] {
+  return EDITOR_KIND_TOOLS[kind].filter(tool => {
+    const feature = FEATURE_TOOLS[tool];
+    return feature === undefined || features[feature];
+  });
+}
+
 /** The tool a plain letter key selects in the given editor kind, if any. */
-export function toolForShortcut(kind: EditorKind, key: string): EditorTool | undefined {
+export function toolForShortcut(
+  kind: EditorKind,
+  key: string,
+  features: ToolFeatures = ALL_TOOL_FEATURES
+): EditorTool | undefined {
   const upper = key.toUpperCase();
-  return EDITOR_KIND_TOOLS[kind].find(tool => TOOL_DEF_MAP[tool].shortcut === upper);
+  return kindTools(kind, features).find(tool => TOOL_DEF_MAP[tool].shortcut === upper);
 }
 
 // Shown at the bottom of every tool's help card (toolbar tooltip + overlay).
@@ -295,6 +325,8 @@ export interface ShortcutRow {
   keys: readonly HelpBadge[];
   /** Editor kinds the row applies to; omitted = every kind. */
   kinds?: readonly EditorKind[];
+  /** The host feature the row needs; omitted = always shown. */
+  feature?: keyof ToolFeatures;
 }
 
 export interface ShortcutGroup {
@@ -304,10 +336,13 @@ export interface ShortcutGroup {
 }
 
 /** The shortcuts-dialog "Tools" group, generated from the kind's toolbar. */
-export function toolShortcutGroup(kind: EditorKind): ShortcutGroup {
+export function toolShortcutGroup(
+  kind: EditorKind,
+  features: ToolFeatures = ALL_TOOL_FEATURES
+): ShortcutGroup {
   return {
     titleKey: 'annotate.shortcuts.cat.tools',
-    rows: EDITOR_KIND_TOOLS[kind]
+    rows: kindTools(kind, features)
       .map(tool => TOOL_DEF_MAP[tool])
       .filter(def => def.shortcut.length === 1)
       .map(def => ({
@@ -356,7 +391,11 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
       {label: 'annotate.help.moveScene', keys: ['middleclick', 'drag']},
       {label: 'annotate.help.toggleGrid', keys: ['key:Shift', 'key:G']},
       {label: 'annotate.help.toggleLabels', keys: ['key:Shift', 'key:L']},
-      {label: 'annotate.help.toggleComments', keys: ['key:Shift', 'key:C']},
+      {
+        label: 'annotate.help.toggleComments',
+        keys: ['key:Shift', 'key:C'],
+        feature: 'issues',
+      },
       {label: 'annotate.help.opacity', keys: ['key:Shift', 'key:+/−']},
       {label: 'annotate.help.brushSize', keys: ['key:[', 'key:]']},
     ],
@@ -392,11 +431,18 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
   },
 ] as const;
 
-/** The dialog groups (tools first) filtered down to one editor kind. */
-export function shortcutGroupsFor(kind: EditorKind): ShortcutGroup[] {
+/** The dialog groups (tools first) filtered down to one editor kind and its features. */
+export function shortcutGroupsFor(
+  kind: EditorKind,
+  features: ToolFeatures = ALL_TOOL_FEATURES
+): ShortcutGroup[] {
   const groups = SHORTCUT_GROUPS.map(group => ({
     titleKey: group.titleKey,
-    rows: group.rows.filter(row => !row.kinds || row.kinds.includes(kind)),
+    rows: group.rows.filter(
+      row =>
+        (!row.kinds || row.kinds.includes(kind)) &&
+        (row.feature === undefined || features[row.feature])
+    ),
   })).filter(group => group.rows.length > 0);
-  return [toolShortcutGroup(kind), ...groups];
+  return [toolShortcutGroup(kind, features), ...groups];
 }

@@ -3,6 +3,7 @@ import {describe, expect, it} from 'vitest';
 import {
   EDITOR_KIND_TOOLS,
   editorKindOf,
+  kindTools,
   SCENE_NAV,
   shortcutGroupsFor,
   TOOL_DEF_MAP,
@@ -43,6 +44,23 @@ describe('annotationTools', () => {
   it('keeps the comment shortcut consistent across editor kinds', () => {
     for (const kind of KINDS) {
       expect(toolForShortcut(kind, 'c')).toBe('comment');
+    }
+  });
+
+  it('drops the comment tool and its shortcuts without the issues feature', () => {
+    for (const kind of KINDS) {
+      const features = {issues: false};
+      expect(kindTools(kind, features)).not.toContain('comment');
+      expect(kindTools(kind, features)).toHaveLength(
+        EDITOR_KIND_TOOLS[kind].length - 1
+      );
+      expect(toolForShortcut(kind, 'c', features)).toBeUndefined();
+      const labels = shortcutGroupsFor(kind, features).flatMap(g =>
+        g.rows.map(r => r.label)
+      );
+      expect(labels).not.toContain('annotate.tools.comment');
+      expect(labels).not.toContain('annotate.help.toggleComments');
+      expect(labels).toContain('annotate.help.toggleLabels');
     }
   });
 

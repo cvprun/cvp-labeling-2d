@@ -284,4 +284,153 @@ describe('Editor2D', () => {
       expect(useAnnotationEditor.getState().activeTool).toBe('rectangle');
     });
   });
+
+  describe('host feature bundles', () => {
+    const UNLABELED_QUERY = {
+      data: {...SAMPLE, status: 'unlabeled'} as Sample,
+      isLoading: false,
+    };
+    const BASE = {
+      useSample: () => UNLABELED_QUERY,
+      useClasses: () => h.classes,
+      useWritable: () => h.writable,
+    };
+
+    async function renderWith(host: Editor2DHost) {
+      const view = renderEditor({host});
+      await waitFor(() =>
+        expect(screen.getByTestId('annotate-root')).toBeInTheDocument()
+      );
+      return view;
+    }
+
+    function pressLabelHotkey() {
+      act(() => {
+        window.dispatchEvent(new KeyboardEvent('keydown', {key: '1'}));
+      });
+    }
+
+    it('shows the issue tab, comment tool and comment toggle with the issues bundle', async () => {
+      const user = userEvent.setup();
+      await renderWith(createFakeHost(BASE));
+      expect(
+        screen.getByRole('tab', {name: 'annotate.tabs.issues'})
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', {name: 'annotate.tools.comment (C)'})
+      ).toBeInTheDocument();
+      await user.click(screen.getByRole('tab', {name: 'annotate.tabs.settings'}));
+      expect(screen.getByText('annotate.display.comments')).toBeInTheDocument();
+    });
+
+    it('hides every issue control without the issues bundle', async () => {
+      const user = userEvent.setup();
+      await renderWith(createFakeHost({...BASE, issues: undefined}));
+      expect(
+        screen.queryByRole('tab', {name: 'annotate.tabs.issues'})
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', {name: 'annotate.tools.comment (C)'})
+      ).not.toBeInTheDocument();
+      // C 는 코멘트 도구를 고르지 않는다.
+      act(() => {
+        window.dispatchEvent(new KeyboardEvent('keydown', {key: 'c'}));
+      });
+      expect(useAnnotationEditor.getState().activeTool).not.toBe('comment');
+      await user.click(screen.getByRole('tab', {name: 'annotate.tabs.settings'}));
+      expect(screen.queryByText('annotate.display.comments')).not.toBeInTheDocument();
+    });
+
+    it('hides the tag tab without the tags bundle', async () => {
+      const view = await renderWith(createFakeHost(BASE));
+      expect(screen.getByRole('tab', {name: 'annotate.tabs.tags'})).toBeInTheDocument();
+      view.unmount();
+
+      await renderWith(createFakeHost({...BASE, tags: undefined}));
+      expect(
+        screen.queryByRole('tab', {name: 'annotate.tabs.tags'})
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('tab', {name: 'annotate.tabs.objects'})
+      ).toBeInTheDocument();
+    });
+
+    it('shows the status buttons and marks the first edit in progress with the bundle', async () => {
+      h.classes.data = [makeClass({id: 'l1', name: 'cat', hotkey: '1'})];
+      const mutate = vi.fn();
+      await renderWith(
+        createFakeHost({
+          ...BASE,
+          sampleStatus: {
+            useUpdateSampleStatus: () => ({
+              mutate,
+              mutateAsync: vi.fn(),
+              isPending: false,
+            }),
+          },
+        })
+      );
+      expect(
+        screen.getByRole('radiogroup', {name: 'sampleGallery.tableStatus'})
+      ).toBeInTheDocument();
+      pressLabelHotkey();
+      await waitFor(() => expect(mutate).toHaveBeenCalledWith({status: 'in_progress'}));
+    });
+
+    it('hides the status buttons and leaves the status alone without the bundle', async () => {
+      h.classes.data = [makeClass({id: 'l1', name: 'cat', hotkey: '1'})];
+      await renderWith(createFakeHost({...BASE, sampleStatus: undefined}));
+      expect(
+        screen.queryByRole('radiogroup', {name: 'sampleGallery.tableStatus'})
+      ).not.toBeInTheDocument();
+      pressLabelHotkey();
+      expect(labelAnnotations()).toHaveLength(1);
+    });
+
+    it('labels and saves with every bundle missing', async () => {
+      h.classes.data = [makeClass({id: 'l1', name: 'cat', hotkey: '1'})];
+      const replace = vi.fn(
+        (vars: {sampleId: string; items: ReplaceAnnotationsItem[]}) =>
+          Promise.resolve(
+            vars.items.map((item, i) => ({
+              id: `saved-${i}`,
+              sample_id: vars.sampleId,
+              class_id: item.classId,
+              geometry_type: item.geometryType,
+              geometry: item.geometry,
+              frame_index: null,
+              track_id: null,
+              is_locked: false,
+              is_hidden: false,
+              sort_order: i,
+              created_by: null,
+              created_at: '',
+              updated_at: '',
+            }))
+          )
+      );
+      await renderWith(
+        createFakeHost({
+          ...BASE,
+          issues: undefined,
+          tags: undefined,
+          sampleStatus: undefined,
+          useReplaceAnnotations: () => ({
+            mutate: () => {},
+            mutateAsync: replace,
+            isPending: false,
+          }),
+        })
+      );
+      pressLabelHotkey();
+      await userEvent.keyboard('{Control>}s{/Control}');
+      await waitFor(() => expect(replace).toHaveBeenCalledTimes(1));
+      expect(replace.mock.calls[0][0]).toMatchObject({
+        sampleId: 'sample-1',
+        items: [
+          expect.objectContaining({classId: 'l1', geometryType: 'classification'}),
+        ],
+      });
+    });
+  });
 });

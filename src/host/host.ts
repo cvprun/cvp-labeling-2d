@@ -70,39 +70,34 @@ export interface ThumbnailTarget {
   updated_at: string;
 }
 
-export interface Editor2DHost {
-  // 샘플 · 라벨
-  useSample(sampleId: string | undefined): HostQuery<Sample>;
-  useSiblingSamples(datasetId: string | undefined): HostQuery<Sample[]>;
-  useAnnotations(sampleId: string | undefined): HostQuery<AnnotationRow[]>;
-  useReplaceAnnotations(): HostMutation<
-    {sampleId: string; items: ReplaceAnnotationsItem[]},
-    AnnotationRow[]
-  >;
-  useUpdateSample(sampleId: string | undefined): HostMutation<{
-    name?: string;
-    status?: SampleStatus;
-  }>;
-  useWritable(datasetId: string | undefined): {
-    writable: boolean;
-    lockReason: DatasetLockReason | null;
-  };
-  useCurrentUserId(): string | null;
+/**
+ * 선택 묶음(docs/guides/host-port.md "선택 묶음"). 묶음을 주면 그 기능을 그리고, 빼면 화면에서 감춘다. 묶음이
+ * 없을 때 편집기의 훅은 빈 목록 · 아무 일도 하지 않는 변경을 돌려준다.
+ */
 
-  // 클래스 · 키포인트 프리셋
-  useClasses(datasetId: string | undefined): HostQuery<ClassRow[]>;
-  useCreateClass(): HostMutation<
-    ClassInput & {datasetId: string; name: string},
-    ClassRow | null
+/** 이슈 · 코멘트: 코멘트 도구(C) · 이슈 탭 · 캔버스의 이슈 표시 · "코멘트 보기" 설정. */
+export interface Editor2DIssuesFeature {
+  useSampleIssues(sampleId: string | undefined): HostQuery<Issue[]>;
+  useIssueComments(issueId: string | undefined): HostQuery<IssueComment[]>;
+  useCreateIssue(): HostMutation<
+    {
+      sampleId: string;
+      posX: number;
+      posY: number;
+      body: string;
+      frameIndex?: number | null;
+      posZ?: number | null;
+    },
+    Issue | null
   >;
-  useUpdateClass(classId: string | undefined): HostMutation<ClassInput>;
-  useClassGeometryUsage(
-    datasetId: string | undefined,
-    classId: string | undefined
-  ): HostQuery<Partial<Record<string, number>>>;
-  useKeypointPresets(projectId: string | undefined): HostQuery<KeypointPreset[]>;
+  useUpdateIssueStatus(): HostMutation<{issueId: string; status: IssueStatus}>;
+  useDeleteIssue(): HostMutation<{issueId: string}>;
+  useAddIssueComment(): HostMutation<{issueId: string; body: string}>;
+  useDeleteIssueComment(): HostMutation<{issueCommentId: string}>;
+}
 
-  // 태그
+/** 태그: 태그 탭 · 객체 속성의 태그 칸 · 동영상 타임라인의 태그 줄 · 태그 정의 대화상자. */
+export interface Editor2DTagsFeature {
   useTagMetas(datasetId: string | undefined): HostQuery<TagMeta[]>;
   useCreateTagMeta(): HostMutation<TagMetaInput & {datasetId: string; name: string}>;
   useUpdateTagMeta(tagMetaId: string | undefined): HostMutation<TagMetaInput>;
@@ -122,25 +117,42 @@ export interface Editor2DHost {
     value?: string | null;
   }>;
   useRemoveAnnotationTag(): HostMutation<string>;
+}
 
-  // 이슈
-  useSampleIssues(sampleId: string | undefined): HostQuery<Issue[]>;
-  useIssueComments(issueId: string | undefined): HostQuery<IssueComment[]>;
-  useCreateIssue(): HostMutation<
-    {
-      sampleId: string;
-      posX: number;
-      posY: number;
-      body: string;
-      frameIndex?: number | null;
-      posZ?: number | null;
-    },
-    Issue | null
+/** 샘플 작업 상태: 머리줄의 상태 단추와, 처음 고칠 때 `in_progress` 로 바꾸는 동작. */
+export interface Editor2DSampleStatusFeature {
+  useUpdateSampleStatus(
+    sampleId: string | undefined
+  ): HostMutation<{status: SampleStatus}>;
+}
+
+export interface Editor2DHost {
+  // 샘플 · 라벨
+  useSample(sampleId: string | undefined): HostQuery<Sample>;
+  useSiblingSamples(datasetId: string | undefined): HostQuery<Sample[]>;
+  useAnnotations(sampleId: string | undefined): HostQuery<AnnotationRow[]>;
+  useReplaceAnnotations(): HostMutation<
+    {sampleId: string; items: ReplaceAnnotationsItem[]},
+    AnnotationRow[]
   >;
-  useUpdateIssueStatus(): HostMutation<{issueId: string; status: IssueStatus}>;
-  useDeleteIssue(): HostMutation<{issueId: string}>;
-  useAddIssueComment(): HostMutation<{issueId: string; body: string}>;
-  useDeleteIssueComment(): HostMutation<{issueCommentId: string}>;
+  useWritable(datasetId: string | undefined): {
+    writable: boolean;
+    lockReason: DatasetLockReason | null;
+  };
+  useCurrentUserId(): string | null;
+
+  // 클래스 · 키포인트 프리셋
+  useClasses(datasetId: string | undefined): HostQuery<ClassRow[]>;
+  useCreateClass(): HostMutation<
+    ClassInput & {datasetId: string; name: string},
+    ClassRow | null
+  >;
+  useUpdateClass(classId: string | undefined): HostMutation<ClassInput>;
+  useClassGeometryUsage(
+    datasetId: string | undefined,
+    classId: string | undefined
+  ): HostQuery<Partial<Record<string, number>>>;
+  useKeypointPresets(projectId: string | undefined): HostQuery<KeypointPreset[]>;
 
   // 라벨 그림(샘플 목록의 오버레이)
   useUploadSampleOverlay(): HostMutation<{
@@ -166,4 +178,9 @@ export interface Editor2DHost {
   // 오류
   saveErrorKind(error: unknown): SaveErrorKind;
   errorText(error: unknown): string;
+
+  // 선택 묶음
+  issues?: Editor2DIssuesFeature;
+  tags?: Editor2DTagsFeature;
+  sampleStatus?: Editor2DSampleStatusFeature;
 }

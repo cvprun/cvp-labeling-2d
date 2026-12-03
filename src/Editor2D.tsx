@@ -41,7 +41,12 @@ import TagMetaEditorDialog, {
   type TagMetaPayload,
 } from '@/components/TagMetaEditorDialog';
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '@/ui/tabs';
-import {EDITOR_KIND_TOOLS, editorKindOf, toolForShortcut} from '@/constants/tools';
+import {
+  editorKindOf,
+  kindTools,
+  toolForShortcut,
+  type ToolFeatures,
+} from '@/constants/tools';
 import {
   DEFAULT_CLASS_GEOMETRY,
   EDITOR_GEOMETRIES,
@@ -60,6 +65,7 @@ import {
   useCurrentUserId,
   useDeleteIssue,
   useFetchAnnotations,
+  useHostFeatures,
   useHostFunctions,
   useKeypointPresets,
   usePrefetchNeighbor,
@@ -74,7 +80,7 @@ import {
   useTagMetas,
   useUpdateClass,
   useUpdateIssueStatus,
-  useUpdateSample,
+  useUpdateSampleStatus,
   useUpdateTagMeta,
   useUploadSampleOverlay,
   useUpsertAnnotationTag,
@@ -82,6 +88,7 @@ import {
   useWritable,
 } from '@/host/hooks';
 import {useEditorI18n} from '@/i18n/useEditorI18n';
+import {cn} from '@/ui/cn';
 import {useResizableSidebar} from '@/lib/useResizableSidebar';
 import {renderAnnotationOverlayBlob} from '@/lib/annotation-overlay';
 import type {ReplaceAnnotationsItem} from '@/types/annotation';
@@ -134,9 +141,16 @@ const SIDEBAR_WIDTH_STORAGE_KEY = 'cvp.annotate.sidebarWidth';
 
 // 사이드바 탭 시인성 단계(@container/tabs 기준): 아이콘은 항상 남기고, 라벨을
 // 붙일 폭이 없으면 라벨만 감춘다(이름은 hover 시 title 툴팁으로 보인다).
-// 상단 탭은 5개다(속성은 오브젝트 목록의 행별 접이식 패널로 들어간다).
+// 상단 탭은 3 ~ 5개다(속성은 오브젝트 목록의 행별 접이식 패널로 들어간다). 태그 · 이슈 탭은 host 의
+// 선택 묶음이 있을 때만 있다.
 const TAB_ICON_CLASS = 'h-3.5 w-3.5 shrink-0';
 const TAB_LABEL_CLASS = 'hidden min-w-0 truncate @[28rem]/tabs:inline';
+// Tailwind 가 찾도록 클래스 이름을 통째로 적는다.
+const TAB_GRID_COLS: Record<number, string> = {
+  3: 'grid-cols-3',
+  4: 'grid-cols-4',
+  5: 'grid-cols-5',
+};
 /**
  * Drawing tools allowed for a class's geometry type, or null for unconstrained
  * ('any'/non-image). Used to auto-select a matching tool when the class changes.
@@ -285,8 +299,8 @@ export interface Editor2DProps {
   onOpenSample: (sampleId: string) => void;
   /** 편집기를 떠나 샘플 목록으로 간다. */
   onBack: () => void;
-  /** 키포인트 프리셋 관리 화면으로 간다. */
-  onOpenKeypointPresets: () => void;
+  /** 키포인트 프리셋 관리 화면으로 간다. 주지 않으면 클래스 대화상자에 관리 링크가 없다. */
+  onOpenKeypointPresets?: () => void;
 }
 
 /**
@@ -392,6 +406,12 @@ export default function Editor2D({
   const classes = useMemo(() => (classRows ?? []).filter(isEditorClass), [classRows]);
   // Keypoint skeleton presets are project-scoped (offered in the quick-add flow).
   const {data: keypointPresets} = useKeypointPresets(projectId ?? undefined);
+  // host 의 선택 묶음(이슈 · 태그 · 작업 상태). 없는 묶음의 화면은 그리지 않는다.
+  const features = useHostFeatures();
+  const toolFeatures = useMemo<ToolFeatures>(
+    () => ({issues: features.issues}),
+    [features.issues]
+  );
   const {data: tagMetas = []} = useTagMetas(sample?.dataset_id ?? undefined);
   const {data: sampleTags = []} = useSampleTags(sampleId);
   const currentUserId = useCurrentUserId();
@@ -400,7 +420,7 @@ export default function Editor2D({
   const updateIssueStatusMutation = useUpdateIssueStatus();
   const deleteIssueMutation = useDeleteIssue();
   const replaceMutation = useReplaceAnnotations();
-  const updateSampleMutation = useUpdateSample(sampleId);
+  const updateSampleMutation = useUpdateSampleStatus(sampleId);
   const createClassMutation = useCreateClass();
   const updateClassMutation = useUpdateClass(editingClass?.id);
   const createTagMetaMutation = useCreateTagMeta();
@@ -1251,9 +1271,11 @@ export default function Editor2D({
   }, [isDirty, handleSave]);
 
   // First edit on an untouched sample advances its status to in_progress (once).
+  // 작업 상태 묶음이 없으면 상태를 건드리지 않는다.
   const statusBumpedRef = useRef<string | null>(null);
+  const hasSampleStatus = features.sampleStatus;
   useEffect(() => {
-    if (!sampleId || !sample) return;
+    if (!hasSampleStatus || !sampleId || !sample) return;
     if (
       isDirty &&
       sample.status === 'unlabeled' &&
@@ -1262,7 +1284,7 @@ export default function Editor2D({
       statusBumpedRef.current = sampleId;
       updateSampleMutation.mutate({status: 'in_progress'});
     }
-  }, [isDirty, sample, sampleId, updateSampleMutation]);
+  }, [hasSampleStatus, isDirty, sample, sampleId, updateSampleMutation]);
 
   // Switch tools from the toolbar or keyboard. Picking a geometry tool with no
   // matching class opens the quick add-class flow (geometry locked); otherwise
@@ -1403,7 +1425,7 @@ export default function Editor2D({
         return;
       }
       // Comment visibility toggle on Shift+C — plain C selects the comment tool.
-      if (e.shiftKey && e.key.toLowerCase() === 'c') {
+      if (toolFeatures.issues && e.shiftKey && e.key.toLowerCase() === 'c') {
         e.preventDefault();
         setShowComments(!showComments);
         return;
@@ -1513,7 +1535,7 @@ export default function Editor2D({
       // toggles handled above.
       const toolForKey =
         !isMeta && !e.altKey && !e.shiftKey && /^[a-z]$/i.test(e.key)
-          ? toolForShortcut(editorKind, e.key)
+          ? toolForShortcut(editorKind, e.key, toolFeatures)
           : undefined;
       if (toolForKey) {
         e.preventDefault();
@@ -1654,6 +1676,7 @@ export default function Editor2D({
     showGrid,
     sampleType,
     editorKind,
+    toolFeatures,
     currentFrame,
     totalFrames,
     isPlaying,
@@ -2027,7 +2050,7 @@ export default function Editor2D({
   // compatible class get no menu.
   const toolClassOptions = useMemo(() => {
     const map: Partial<Record<EditorTool, ToolClassOption[]>> = {};
-    for (const tool of EDITOR_KIND_TOOLS[editorKindOf(sample?.sample_type)]) {
+    for (const tool of kindTools(editorKindOf(sample?.sample_type), toolFeatures)) {
       const geom = toolGeometry(tool);
       if (!geom) {
         continue;
@@ -2044,7 +2067,7 @@ export default function Editor2D({
       }));
     }
     return map;
-  }, [classes, sample?.sample_type]);
+  }, [classes, sample?.sample_type, toolFeatures]);
 
   // Right-click class pick on a tool button: arm that class and switch to the
   // tool in one gesture.
@@ -2059,11 +2082,11 @@ export default function Editor2D({
   // Geometry tools with no class for their shape — rendered dimmed; clicking one
   // opens the quick add-class flow above.
   const unconfiguredTools = useMemo<EditorTool[]>(() => {
-    return EDITOR_KIND_TOOLS[editorKindOf(sample?.sample_type)].filter(tool => {
+    return kindTools(editorKindOf(sample?.sample_type), toolFeatures).filter(tool => {
       const geom = toolGeometry(tool);
       return geom !== null && !classes.some(c => classMatchesGeometry(c, geom));
     });
-  }, [classes, sample?.sample_type]);
+  }, [classes, sample?.sample_type, toolFeatures]);
 
   const handleQuickClassSubmit = useCallback(async () => {
     const datasetId = sample?.dataset_id;
@@ -2235,10 +2258,12 @@ export default function Editor2D({
         onAssignTrack={handleAssignTrack}
         onDetachTrack={handleDetachTrack}
         tagsSection={
-          <AnnotationObjectTags
-            serverAnnotationId={ann.serverId ?? null}
-            tagMetas={tagMetas}
-          />
+          features.tags ? (
+            <AnnotationObjectTags
+              serverAnnotationId={ann.serverId ?? null}
+              tagMetas={tagMetas}
+            />
+          ) : undefined
         }
       />
     ),
@@ -2258,6 +2283,7 @@ export default function Editor2D({
       handleRemoveKeyframe,
       handleAssignTrack,
       handleDetachTrack,
+      features.tags,
       tagMetas,
     ]
   );
@@ -2397,8 +2423,8 @@ export default function Editor2D({
           totalFrames={totalFrames}
           fps={fps}
           onFrameChange={setCurrentFrame}
-          status={sample.status}
-          onStatusChange={handleStatusChange}
+          status={features.sampleStatus ? sample.status : undefined}
+          onStatusChange={features.sampleStatus ? handleStatusChange : undefined}
           onShowShortcuts={() => setShortcutsOpen(true)}
           onShowRawData={handleShowRawData}
           onCloneFromPrevious={hasPrevious ? handleCloneFromPrevious : undefined}
@@ -2426,7 +2452,7 @@ export default function Editor2D({
           <ToolSidebar
             activeTool={activeTool}
             onToolChange={handleToolChange}
-            availableTools={[...EDITOR_KIND_TOOLS[editorKind]]}
+            availableTools={[...kindTools(editorKind, toolFeatures)]}
             unconfiguredTools={unconfiguredTools}
             activeClassId={activeClassId}
             toolClassOptions={toolClassOptions}
@@ -2498,19 +2524,21 @@ export default function Editor2D({
                 showCrosshair={showCrosshair}
               />
             )}
-            <IssueMarkersOverlay
-              issues={showComments ? issues : []}
-              scale={stageScale}
-              position={stagePosition}
-              sampleType={sampleType}
-              currentFrame={currentFrame}
-              selectedIssueId={selectedIssueId}
-              draft={commentDraft}
-              isSubmitting={createIssueMutation.isPending}
-              onSelectIssue={handleSelectIssue}
-              onSubmitDraft={handleSubmitCommentDraft}
-              onCancelDraft={handleCancelCommentDraft}
-            />
+            {features.issues && (
+              <IssueMarkersOverlay
+                issues={showComments ? issues : []}
+                scale={stageScale}
+                position={stagePosition}
+                sampleType={sampleType}
+                currentFrame={currentFrame}
+                selectedIssueId={selectedIssueId}
+                draft={commentDraft}
+                isSubmitting={createIssueMutation.isPending}
+                onSelectIssue={handleSelectIssue}
+                onSubmitDraft={handleSubmitCommentDraft}
+                onCancelDraft={handleCancelCommentDraft}
+              />
+            )}
             {cleanupIds && (
               <>
                 <PolygonCleanupPreviewOverlay
@@ -2601,7 +2629,12 @@ export default function Editor2D({
                 쿼리로 넓을 땐 아이콘+텍스트, 좁으면 텍스트만, 더 좁으면 아이콘만
                 남기고(hover 시 title 툴팁) 접근성 이름은 aria-label로 유지한다. */}
               {/* 속성은 오브젝트 탭 하단에 상주하므로 전용 속성 탭이 없다. */}
-              <TabsList className="m-2 grid h-9 w-auto grid-cols-5">
+              <TabsList
+                className={cn(
+                  'm-2 grid h-9 w-auto',
+                  TAB_GRID_COLS[3 + Number(features.tags) + Number(features.issues)]
+                )}
+              >
                 <TabsTrigger
                   value="objects"
                   aria-label={t('annotate.tabs.objects')}
@@ -2620,27 +2653,31 @@ export default function Editor2D({
                   <Shapes className={TAB_ICON_CLASS} />
                   <span className={TAB_LABEL_CLASS}>{t('annotate.tabs.classes')}</span>
                 </TabsTrigger>
-                <TabsTrigger
-                  value="tags"
-                  aria-label={t('annotate.tabs.tags')}
-                  title={t('annotate.tabs.tags')}
-                  className="min-w-0 gap-1 px-1 text-xs"
-                >
-                  <Tags className={TAB_ICON_CLASS} />
-                  <span className={TAB_LABEL_CLASS}>{t('annotate.tabs.tags')}</span>
-                </TabsTrigger>
-                <TabsTrigger
-                  value="issues"
-                  aria-label={t('annotate.tabs.issues')}
-                  title={t('annotate.tabs.issues')}
-                  className="relative min-w-0 gap-1 px-1 text-xs"
-                >
-                  <MessagesSquare className={TAB_ICON_CLASS} />
-                  <span className={TAB_LABEL_CLASS}>{t('annotate.tabs.issues')}</span>
-                  {issues.some(i => i.status === 'open') && (
-                    <span className="absolute right-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-amber-500" />
-                  )}
-                </TabsTrigger>
+                {features.tags && (
+                  <TabsTrigger
+                    value="tags"
+                    aria-label={t('annotate.tabs.tags')}
+                    title={t('annotate.tabs.tags')}
+                    className="min-w-0 gap-1 px-1 text-xs"
+                  >
+                    <Tags className={TAB_ICON_CLASS} />
+                    <span className={TAB_LABEL_CLASS}>{t('annotate.tabs.tags')}</span>
+                  </TabsTrigger>
+                )}
+                {features.issues && (
+                  <TabsTrigger
+                    value="issues"
+                    aria-label={t('annotate.tabs.issues')}
+                    title={t('annotate.tabs.issues')}
+                    className="relative min-w-0 gap-1 px-1 text-xs"
+                  >
+                    <MessagesSquare className={TAB_ICON_CLASS} />
+                    <span className={TAB_LABEL_CLASS}>{t('annotate.tabs.issues')}</span>
+                    {issues.some(i => i.status === 'open') && (
+                      <span className="absolute right-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-amber-500" />
+                    )}
+                  </TabsTrigger>
+                )}
                 <TabsTrigger
                   value="settings"
                   aria-label={t('annotate.tabs.settings')}
@@ -2673,25 +2710,29 @@ export default function Editor2D({
                   />
                 </TabsContent>
 
-                <TabsContent value="tags" className="mt-0">
-                  {tagsPanelNode}
-                </TabsContent>
+                {features.tags && (
+                  <TabsContent value="tags" className="mt-0">
+                    {tagsPanelNode}
+                  </TabsContent>
+                )}
 
-                <TabsContent value="issues" className="mt-0 h-full">
-                  <IssuesPanel
-                    issues={issues}
-                    selectedIssueId={selectedIssueId}
-                    currentUserId={currentUserId}
-                    sampleType={sampleType}
-                    onSelectIssue={handleSelectIssue}
-                    onSetStatus={handleSetIssueStatus}
-                    onDeleteIssue={handleDeleteIssue}
-                    onSeekFrame={setCurrentFrame}
-                  />
-                </TabsContent>
+                {features.issues && (
+                  <TabsContent value="issues" className="mt-0 h-full">
+                    <IssuesPanel
+                      issues={issues}
+                      selectedIssueId={selectedIssueId}
+                      currentUserId={currentUserId}
+                      sampleType={sampleType}
+                      onSelectIssue={handleSelectIssue}
+                      onSetStatus={handleSetIssueStatus}
+                      onDeleteIssue={handleDeleteIssue}
+                      onSeekFrame={setCurrentFrame}
+                    />
+                  </TabsContent>
+                )}
 
                 <TabsContent value="settings" className="mt-0">
-                  <DisplaySettingsPanel />
+                  <DisplaySettingsPanel showCommentsToggle={features.issues} />
                 </TabsContent>
               </div>
             </Tabs>
@@ -2827,21 +2868,24 @@ export default function Editor2D({
           isSubmitting={createClassMutation.isPending || updateClassMutation.isPending}
         />
 
-        <TagMetaEditorDialog
-          open={tagMetaOpen}
-          onOpenChange={setTagMetaOpen}
-          mode={tagMetaMode}
-          initial={editingTagMeta}
-          onSubmit={handleTagMetaSubmit}
-          isSubmitting={
-            createTagMetaMutation.isPending || updateTagMetaMutation.isPending
-          }
-        />
+        {features.tags && (
+          <TagMetaEditorDialog
+            open={tagMetaOpen}
+            onOpenChange={setTagMetaOpen}
+            mode={tagMetaMode}
+            initial={editingTagMeta}
+            onSubmit={handleTagMetaSubmit}
+            isSubmitting={
+              createTagMetaMutation.isPending || updateTagMetaMutation.isPending
+            }
+          />
+        )}
 
         <ShortcutsDialog
           open={shortcutsOpen}
           onOpenChange={setShortcutsOpen}
           kind={editorKind}
+          features={toolFeatures}
         />
         <RawDataDialog
           open={rawDataOpen}
