@@ -17,7 +17,7 @@ never leave your device.
 
 - **Files**: images (PNG, JPEG, WebP, BMP, GIF) and videos (MP4, WebM, MOV). Drop them anywhere in
   the window (folders too) or use **Add files**. Each file becomes a sample named after the file.
-- **Samples**: with nothing loaded, pick a bundled sample (COCO8 and COCO8-pose) to start right away; samples that come with labels open with them.
+- **Samples**: with nothing loaded, pick a bundled sample (COCO8, COCO8-seg and COCO8-pose) to start right away; samples that come with labels open with them.
 - **Classes**: pick a drawing tool; if no class can draw that shape yet, the editor asks you to create
   one. Keypoint classes take their skeleton from built-in presets (COCO, MPII, MediaPipe Hands, …).
   The **Classes** tab edits them; keys 1–9 pick a class.

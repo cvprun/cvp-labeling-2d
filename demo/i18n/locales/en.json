@@ -81,7 +81,8 @@
     "failed": "Could not open the {{name}} sample.",
     "sets": {
       "coco8": "Eight COCO 2017 photos with object boxes: people, animals, vehicles and more.",
-      "coco8Pose": "Eight COCO 2017 photos of people with COCO keypoints (17 points)."
+      "coco8Pose": "Eight COCO 2017 photos of people with COCO keypoints (17 points).",
+      "coco8Seg": "The same eight COCO 2017 photos with object outline polygons."
     }
   }
 }

@@ -224,7 +224,7 @@ test('opens a demo sample from the empty state', async ({page}) => {
     'href',
     'https://www.cvp.run'
   );
-  await page.getByRole('button', {name: /COCO8 /}).click();
+  await page.getByRole('button', {name: /^COCO8 /}).click();
   await waitForMedia(page, '640 × 480');
   // 첫 항목은 샘플 목록이고 그 뒤가 사진 8장이다.
   await expect(
@@ -234,6 +234,16 @@ test('opens a demo sample from the empty state', async ({page}) => {
   // 원본의 물체 상자가 함께 붙는다. 첫 사진(000000000009.jpg)에는 8개가 있다.
   await expect(page.getByText('라벨 30개를 불러왔습니다.')).toBeVisible();
   await expect(objectCount(page)).toHaveText('8 오브젝트');
+});
+
+test('opens COCO8-seg with its polygons', async ({page}) => {
+  await page.goto('/');
+  await page.getByRole('button', {name: /COCO8-seg/}).click();
+  await waitForMedia(page, '640 × 480');
+  await expect(page.getByText('라벨 30개를 불러왔습니다.')).toBeVisible();
+  await expect(objectCount(page)).toHaveText('8 오브젝트');
+  const cvp = await exportAll(page);
+  expect(cvp.annotations.filter(a => a.geometry_type === 'polygon')).toHaveLength(30);
 });
 
 test('opens COCO8-pose with its COCO keypoints', async ({page}) => {

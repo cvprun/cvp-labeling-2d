@@ -4,7 +4,8 @@ const coco = (ids: readonly string[]) => ids.map(id => `coco/000000000${id}.jpg`
 
 /**
  * 2D 데모 샘플(`public/samples/`). labeling.cvp.run 의 공식 데이터셋에서 줄인 파일을 옮겼다. 라벨 파일은 그 manifest
- * 를 `scripts/official-cvp.mjs` 로 바꾼 것이다(COCO8: 물체 상자, COCO8-pose: COCO 사람 키포인트 17점).
+ * 를 `scripts/official-cvp.mjs` 로 바꾼 것이다(COCO8: 물체 상자, COCO8-seg: 물체
+ * 폴리곤, COCO8-pose: COCO 사람 키포인트 17점).
  */
 export const DEMO_SAMPLES: readonly DemoSampleSet[] = [
   {
@@ -19,6 +20,19 @@ export const DEMO_SAMPLES: readonly DemoSampleSet[] = [
     thumb: 'coco/thumbs/000000000049.webp',
     license: 'CC BY 4.0',
     source: 'https://docs.ultralytics.com/datasets/detect/coco8/',
+  },
+  {
+    id: 'coco8Seg',
+    name: 'COCO8-seg',
+    files: [
+      ...coco(['009', '025', '030', '034', '036', '042', '049', '061']),
+      'coco/coco8-seg.cvp.json',
+    ],
+    bytes: 501_437,
+    labels: 30,
+    thumb: 'coco/thumbs/000000000061.webp',
+    license: 'CC BY 4.0',
+    source: 'https://docs.ultralytics.com/datasets/segment/coco8-seg/',
   },
   {
     id: 'coco8Pose',

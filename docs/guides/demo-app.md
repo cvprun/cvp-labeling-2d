@@ -54,13 +54,13 @@ labeling.cvp.run 의 공식 데이터셋 manifest 를 `scripts/official-cvp.mjs`
 도형은 그대로 옮기며, 쓰는 클래스만 남긴다). 한 줄 JSON 이라 Prettier 는 `public/samples/` 를 보지
 않는다(`.prettierignore`).
 
-목록은 `demo/intake/samples.ts`(저장소마다 다르다)이고 지금은 COCO8(물체 상자 라벨 30개) · COCO8-pose(COCO 사람 키포인트
-17점 라벨 21개) 두 묶음이다. 사진은 8장씩이고 두 묶음이 2장을 같이 써 파일은 14장이다.
-받기(`demo/intake/demo-samples.ts`)와 카드(`demo/chrome/SamplePicker.tsx`)는 세 저장소에서 같은 파일이다. 파일은
-labeling.cvp.run 의 공식 데이터셋(`public/official/`)에서 옮겼고, 저장소의 MIT 가 아니라 원본의 라이선스를
-따른다(`public/samples/LICENSES.md`). 카드는 출처 링크를 함께 보인다. `demo/intake/samples.test.ts` 가 목록의 파일이
-있고 크기 합이 맞는지 본다. 라이브러리 빌드는 `public/` 을 옮기지 않으므로(`copyPublicDir: false`) npm 패키지에는
-들어가지 않는다.
+목록은 `demo/intake/samples.ts`(저장소마다 다르다)이고 지금은 COCO8(물체 상자 라벨 30개) · COCO8-seg(같은 사진, 물체
+폴리곤 라벨 30개) · COCO8-pose(COCO 사람 키포인트 17점 라벨 21개) 세 묶음이다. 사진은 8장씩이다. COCO8 과 COCO8-seg 는
+같은 사진이고 COCO8-pose 는 그중 2장을 같이 써 파일은 14장이다. 받기(`demo/intake/demo-samples.ts`)와
+카드(`demo/chrome/SamplePicker.tsx`)는 세 저장소에서 같은 파일이다. 파일은 labeling.cvp.run 의 공식
+데이터셋(`public/official/`)에서 옮겼고, 저장소의 MIT 가 아니라 원본의 라이선스를 따른다(`public/samples/LICENSES.md`).
+카드는 출처 링크를 함께 보인다. `demo/intake/samples.test.ts` 가 목록의 파일이 있고 크기 합이 맞는지 본다. 라이브러리
+빌드는 `public/` 을 옮기지 않으므로(`copyPublicDir: false`) npm 패키지에는 들어가지 않는다.
 
 ## host 포트 구현
 
