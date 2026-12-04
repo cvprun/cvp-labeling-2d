@@ -11,7 +11,7 @@ export interface SamplePickerProps {
   onPick: (set: DemoSampleSet) => Promise<void>;
 }
 
-/** 빈 화면의 "샘플로 해 보기": 묶음마다 미리보기 · 이름 · 설명 · 크기 카드와 출처 링크. */
+/** 빈 화면의 "샘플로 해 보기"(한 줄): 묶음마다 미리보기 · 이름 · 설명 · 크기 카드와 출처 링크. */
 export default function SamplePicker({sets, onPick}: SamplePickerProps) {
   const {t, i18n} = useTranslation();
   const [loading, setLoading] = useState<string | null>(null);
@@ -31,14 +31,18 @@ export default function SamplePicker({sets, onPick}: SamplePickerProps) {
       aria-labelledby="demo-samples-title"
       className="flex w-full flex-col gap-3"
     >
-      <h2 id="demo-samples-title" className="text-sm font-medium text-muted-foreground">
+      <h2
+        id="demo-samples-title"
+        className="text-center text-sm font-medium text-muted-foreground"
+      >
         {t('demoSamples.title')}
       </h2>
-      <ul className="grid gap-3 sm:grid-cols-2">
+      {/* 한 줄에 세 장 너비로 놓는다. 묶음이 셋보다 적어도 카드 너비는 같고 가운데에 모인다. */}
+      <ul className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
         {sets.map(set => (
           <li
             key={set.id}
-            className="flex flex-col overflow-hidden rounded-lg border bg-card text-card-foreground"
+            className="flex flex-col overflow-hidden rounded-lg border bg-card break-keep text-card-foreground sm:w-[calc((100%-1.5rem)/3)]"
           >
             <button
               type="button"

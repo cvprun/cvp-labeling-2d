@@ -48,11 +48,11 @@
 
 샘플이 없으면 빈 화면이 "샘플로 해 보기" 카드를 보인다. 카드를 고르면 `public/samples/` 의 파일을 같은 출처에서
 받아(`fetch`) `File` 로 만든 뒤 놓은 파일과 같은 길(`ingestFiles`)로 넣는다. 그래서 CSP 는 `connect-src 'self'` 로
-충분하다. 받는 동안 카드가 돌고 다른 카드는 막히며, 받지 못하면 토스트로 알린다. 원본 데이터셋에 라벨이 있으면 묶음에
-라벨 파일(`.cvp.json`, CVP 매니페스트)이 함께 들어 있어, 놓은 CVP 처럼 같은 이름의 샘플에 붙는다. 라벨 파일은
-labeling.cvp.run 의 공식 데이터셋 manifest 를 `scripts/official-cvp.mjs` 로 바꾼 것이다(클래스 번호를 이름으로 바꾸고
-도형은 그대로 옮기며, 쓰는 클래스만 남긴다). 한 줄 JSON 이라 Prettier 는 `public/samples/` 를 보지
-않는다(`.prettierignore`).
+충분하다. 받는 동안 카드가 돌고 다른 카드는 막히며, 받지 못하면 토스트로 알린다. 카드는 한 줄로 놓이고(좁은 화면에서는
+세로로 쌓인다) 놓는 곳은 카드 세 장의 너비다. 원본 데이터셋에 라벨이 있으면 묶음에 라벨 파일(`.cvp.json`, CVP
+매니페스트)이 함께 들어 있어, 놓은 CVP 처럼 같은 이름의 샘플에 붙는다. 라벨 파일은 labeling.cvp.run 의 공식 데이터셋
+manifest 를 `scripts/official-cvp.mjs` 로 바꾼 것이다(클래스 번호를 이름으로 바꾸고 도형은 그대로 옮기며, 쓰는 클래스만
+남긴다). 한 줄 JSON 이라 Prettier 는 `public/samples/` 를 보지 않는다(`.prettierignore`).
 
 목록은 `demo/intake/samples.ts`(저장소마다 다르다)이고 지금은 COCO8(물체 상자 라벨 30개) · COCO8-seg(같은 사진, 물체
 폴리곤 라벨 30개) · COCO8-pose(COCO 사람 키포인트 17점 라벨 21개) 세 묶음이다. 사진은 8장씩이다. COCO8 과 COCO8-seg 는

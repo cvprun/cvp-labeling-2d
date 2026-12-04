@@ -15,14 +15,14 @@ export interface EmptyStateProps {
 export default function EmptyState({onAddFiles, onPickSample}: EmptyStateProps) {
   const {t} = useTranslation();
   return (
-    // 창이 낮으면 위아래로 넘친다. 가운데 맞춤은 안쪽의 `m-auto` 가 맡아 위가 잘리지 않는다.
+    // 놓는 곳은 샘플 카드 세 장의 너비다. 창이 낮으면 위아래로 넘친다. 가운데 맞춤은 안쪽의 `m-auto` 가 맡아 위가 잘리지 않는다.
     <div className="flex min-h-0 flex-1 overflow-y-auto p-8">
-      <div className="m-auto flex w-full max-w-lg flex-col items-center gap-8">
-        <div className="flex flex-col items-center gap-4 rounded-xl border-2 border-dashed p-10 text-center">
+      <div className="m-auto flex w-full max-w-4xl flex-col items-center gap-8">
+        <div className="flex w-full flex-col items-center gap-4 rounded-xl border-2 border-dashed p-10 text-center break-keep">
           <FileUp className="size-10 text-muted-foreground" aria-hidden />
-          <p className="text-base font-medium">{t('empty.hint')}</p>
+          <p className="max-w-lg text-base font-medium">{t('empty.hint')}</p>
           <Button onClick={onAddFiles}>{t('topbar.addFiles')}</Button>
-          <ul className="space-y-1 text-sm text-muted-foreground">
+          <ul className="max-w-lg space-y-1 text-sm text-muted-foreground">
             <li>{t('empty.formats')}</li>
             <li>{t('empty.resume')}</li>
             <li>{t('empty.memory')}</li>
