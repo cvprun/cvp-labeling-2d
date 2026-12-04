@@ -231,6 +231,23 @@ test('opens a demo sample from the empty state', async ({page}) => {
     page.getByRole('combobox', {name: '샘플'}).getByRole('option')
   ).toHaveCount(9);
   await expect(page.getByText('샘플 8개를 더했습니다.')).toBeVisible();
+  // 원본의 물체 상자가 함께 붙는다. 첫 사진(000000000009.jpg)에는 8개가 있다.
+  await expect(page.getByText('라벨 30개를 불러왔습니다.')).toBeVisible();
+  await expect(objectCount(page)).toHaveText('8 오브젝트');
+});
+
+test('opens COCO8-pose with its COCO keypoints', async ({page}) => {
+  await page.goto('/');
+  await page.getByRole('button', {name: /COCO8-pose/}).click();
+  await waitForMedia(page, '481 × 640');
+  await expect(page.getByText('라벨 21개를 불러왔습니다.')).toBeVisible();
+  await expect(objectCount(page)).toHaveText('1 오브젝트');
+  // 키포인트 클래스는 COCO 사람 뼈대(17점)를 가지고, 내보내면 21개가 모두 키포인트다.
+  const cvp = await exportAll(page);
+  const person = cvp.classes.find(c => c.name === 'person');
+  expect(person?.geometry_type).toBe('keypoints');
+  expect((person?.settings.skeleton as {nodes: string[]}).nodes).toHaveLength(17);
+  expect(cvp.annotations.filter(a => a.geometry_type === 'keypoints')).toHaveLength(21);
 });
 
 test('asks before leaving with unexported work', async ({page}) => {

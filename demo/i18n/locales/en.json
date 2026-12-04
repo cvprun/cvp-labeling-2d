@@ -74,12 +74,14 @@
     "title": "Try a sample",
     "size_one": "{{count}} file · {{size}}",
     "size_other": "{{count}} files · {{size}}",
+    "labels_one": "{{count}} label",
+    "labels_other": "{{count}} labels",
     "loading": "Loading…",
     "source": "Source · {{license}}",
     "failed": "Could not open the {{name}} sample.",
     "sets": {
-      "coco8": "Eight photos from COCO 2017 with people, animals, vehicles and more.",
-      "coco8Pose": "Eight COCO 2017 photos of people, good for keypoint practice."
+      "coco8": "Eight COCO 2017 photos with object boxes: people, animals, vehicles and more.",
+      "coco8Pose": "Eight COCO 2017 photos of people with COCO keypoints (17 points)."
     }
   }
 }

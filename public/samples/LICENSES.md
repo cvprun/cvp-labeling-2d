@@ -2,7 +2,8 @@
 
 이 폴더는 데모 앱의 "샘플로 해 보기" 가 받는 파일이다(`demo/intake/samples.ts`). 저장소의 MIT 라이선스가 아니라
 아래 원본의 조건을 따른다. 파일은 [labeling.cvp.run](https://labeling.cvp.run) 의 공식 데이터셋과 같고, 이미지는
-같은 해상도로 다시 압축했다. 미리보기 그림(`coco/thumbs/`)은 그 이미지를 줄인 것이다.
+같은 해상도로 다시 압축했다. 미리보기 그림(`coco/thumbs/`)은 그 이미지를 줄인 것이다. 라벨 파일(`coco/*.cvp.json`)은 같은
+데이터셋의 어노테이션(COCO8: 물체 상자, COCO8-pose: 사람 키포인트)을 `scripts/official-cvp.mjs` 로 CVP 로 바꾼 것이다.
 
 ## COCO8 · COCO8-pose (`coco/`)
 

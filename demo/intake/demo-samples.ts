@@ -8,8 +8,13 @@ export interface DemoSampleSet {
   id: string;
   /** 보이는 이름. 데이터셋의 고유 이름이라 번역하지 않는다. */
   name: string;
-  /** `public/samples/` 아래의 경로. 파일 이름이 샘플 이름이 된다. */
+  /**
+   * `public/samples/` 아래의 경로. 파일 이름이 샘플 이름이 된다. `.json` 은 라벨(CVP 매니페스트, 원본 데이터셋의
+   * 라벨을 `scripts/official-cvp.mjs` 로 바꾼 것)이고 놓은 CVP 처럼 같은 이름의 샘플에 붙는다.
+   */
   files: readonly string[];
+  /** 라벨 파일의 어노테이션 수(카드에 보인다). 라벨이 없으면 뺀다. 시험이 실제 파일과 맞춘다. */
+  labels?: number;
   /** 파일 크기의 합(카드에 보인다). 시험이 실제 파일과 맞춘다. */
   bytes: number;
   /** 카드의 미리보기 그림(`public/samples/` 아래). */
@@ -17,6 +22,15 @@ export interface DemoSampleSet {
   /** 원본의 라이선스 이름과 출처 주소. */
   license: string;
   source: string;
+}
+
+/** 샘플이 되는 파일(라벨 파일을 뺀 것). */
+export function sampleFiles(set: DemoSampleSet): readonly string[] {
+  return set.files.filter(path => !isLabelFile(path));
+}
+
+export function isLabelFile(path: string): boolean {
+  return /\.json$/i.test(path);
 }
 
 export function sampleUrl(path: string): string {

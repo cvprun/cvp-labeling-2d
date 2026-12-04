@@ -74,12 +74,14 @@
     "title": "샘플로 해 보기",
     "size_one": "파일 {{count}}개 · {{size}}",
     "size_other": "파일 {{count}}개 · {{size}}",
+    "labels_one": "라벨 {{count}}개",
+    "labels_other": "라벨 {{count}}개",
     "loading": "받는 중…",
     "source": "출처 · {{license}}",
     "failed": "{{name}} 샘플을 열지 못했습니다.",
     "sets": {
-      "coco8": "COCO 2017 의 사진 8장. 사람 · 동물 · 탈것 등 여러 물체가 있습니다.",
-      "coco8Pose": "사람이 찍힌 COCO 2017 사진 8장. 키포인트 연습에 알맞습니다."
+      "coco8": "COCO 2017 의 사진 8장과 물체 상자 라벨. 사람 · 동물 · 탈것 등이 있습니다.",
+      "coco8Pose": "사람이 찍힌 COCO 2017 사진 8장과 COCO 키포인트(17점) 라벨."
     }
   }
 }

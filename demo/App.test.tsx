@@ -79,8 +79,9 @@ describe('App', () => {
       '000000000113.jpg',
       '000000000136.jpg',
       '000000000151.jpg',
+      'coco8-pose.cvp.json',
     ]);
-    expect(fetchMock).toHaveBeenCalledTimes(8);
+    expect(fetchMock).toHaveBeenCalledTimes(9);
   });
 
   it('tells when a demo sample cannot be fetched', async () => {

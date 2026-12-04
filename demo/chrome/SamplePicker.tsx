@@ -3,7 +3,7 @@ import {useState} from 'react';
 import {Loader2} from 'lucide-react';
 import {useTranslation} from 'react-i18next';
 
-import {sampleUrl, type DemoSampleSet} from '~/intake/demo-samples';
+import {sampleFiles, sampleUrl, type DemoSampleSet} from '~/intake/demo-samples';
 
 export interface SamplePickerProps {
   sets: readonly DemoSampleSet[];
@@ -66,10 +66,17 @@ export default function SamplePicker({sets, onPick}: SamplePickerProps) {
                 <span className="text-xs text-muted-foreground tabular-nums">
                   {loading === set.id
                     ? t('demoSamples.loading')
-                    : t('demoSamples.size', {
-                        count: set.files.length,
-                        size: size.format(set.bytes / 1_000_000),
-                      })}
+                    : [
+                        t('demoSamples.size', {
+                          count: sampleFiles(set).length,
+                          size: size.format(set.bytes / 1_000_000),
+                        }),
+                        set.labels
+                          ? t('demoSamples.labels', {count: set.labels})
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
                 </span>
               </span>
             </button>

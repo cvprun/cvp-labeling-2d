@@ -2,13 +2,20 @@ import type {DemoSampleSet} from '~/intake/demo-samples';
 
 const coco = (ids: readonly string[]) => ids.map(id => `coco/000000000${id}.jpg`);
 
-/** 2D 데모 샘플(`public/samples/`). labeling.cvp.run 의 공식 데이터셋에서 줄인 파일을 옮겼다. */
+/**
+ * 2D 데모 샘플(`public/samples/`). labeling.cvp.run 의 공식 데이터셋에서 줄인 파일을 옮겼다. 라벨 파일은 그 manifest
+ * 를 `scripts/official-cvp.mjs` 로 바꾼 것이다(COCO8: 물체 상자, COCO8-pose: COCO 사람 키포인트 17점).
+ */
 export const DEMO_SAMPLES: readonly DemoSampleSet[] = [
   {
     id: 'coco8',
     name: 'COCO8',
-    files: coco(['009', '025', '030', '034', '036', '042', '049', '061']),
-    bytes: 480_271,
+    files: [
+      ...coco(['009', '025', '030', '034', '036', '042', '049', '061']),
+      'coco/coco8.cvp.json',
+    ],
+    bytes: 485_931,
+    labels: 30,
     thumb: 'coco/thumbs/000000000049.webp',
     license: 'CC BY 4.0',
     source: 'https://docs.ultralytics.com/datasets/detect/coco8/',
@@ -16,8 +23,12 @@ export const DEMO_SAMPLES: readonly DemoSampleSet[] = [
   {
     id: 'coco8Pose',
     name: 'COCO8-pose',
-    files: coco(['036', '049', '077', '086', '110', '113', '136', '151']),
-    bytes: 413_820,
+    files: [
+      ...coco(['036', '049', '077', '086', '110', '113', '136', '151']),
+      'coco/coco8-pose.cvp.json',
+    ],
+    bytes: 437_849,
+    labels: 21,
     thumb: 'coco/thumbs/000000000110.webp',
     license: 'CC BY 4.0',
     source: 'https://docs.ultralytics.com/datasets/pose/coco8-pose/',
