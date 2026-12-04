@@ -1,7 +1,8 @@
 {
   "app": {
     "title": "Image and video labeling",
-    "repository": "Repository"
+    "repository": "GitHub repository",
+    "home": "CVP home page"
   },
   "common": {
     "cancel": "Cancel",
@@ -67,6 +68,18 @@
     "error": {
       "emptyName": "Enter a name.",
       "duplicateName": "A class with this name exists."
+    }
+  },
+  "demoSamples": {
+    "title": "Try a sample",
+    "size_one": "{{count}} file · {{size}}",
+    "size_other": "{{count}} files · {{size}}",
+    "loading": "Loading…",
+    "source": "Source · {{license}}",
+    "failed": "Could not open the {{name}} sample.",
+    "sets": {
+      "coco8": "Eight photos from COCO 2017 with people, animals, vehicles and more.",
+      "coco8Pose": "Eight COCO 2017 photos of people, good for keypoint practice."
     }
   }
 }

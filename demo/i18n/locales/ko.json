@@ -1,7 +1,8 @@
 {
   "app": {
     "title": "이미지 · 동영상 라벨링",
-    "repository": "저장소"
+    "repository": "GitHub 저장소",
+    "home": "CVP 홈페이지"
   },
   "common": {
     "cancel": "취소",
@@ -67,6 +68,18 @@
     "error": {
       "emptyName": "이름을 적으세요.",
       "duplicateName": "같은 이름의 클래스가 있습니다."
+    }
+  },
+  "demoSamples": {
+    "title": "샘플로 해 보기",
+    "size_one": "파일 {{count}}개 · {{size}}",
+    "size_other": "파일 {{count}}개 · {{size}}",
+    "loading": "받는 중…",
+    "source": "출처 · {{license}}",
+    "failed": "{{name}} 샘플을 열지 못했습니다.",
+    "sets": {
+      "coco8": "COCO 2017 의 사진 8장. 사람 · 동물 · 탈것 등 여러 물체가 있습니다.",
+      "coco8Pose": "사람이 찍힌 COCO 2017 사진 8장. 키포인트 연습에 알맞습니다."
     }
   }
 }
