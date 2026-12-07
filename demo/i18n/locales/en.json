@@ -82,7 +82,10 @@
     "sets": {
       "coco8": "Eight COCO 2017 photos with object boxes: people, animals, vehicles and more.",
       "coco8Pose": "Eight COCO 2017 photos of people with COCO keypoints (17 points).",
-      "coco8Seg": "The same eight COCO 2017 photos with object outline polygons."
+      "coco8Seg": "The same eight COCO 2017 photos with object outline polygons.",
+      "poniesSeg": "A 6-second video of a grazing pony mare and her foal with outline polygon tracks. A model made the labels.",
+      "traffic": "A 6-second video of cars on a waterside road with object box tracks. A model made the labels.",
+      "workoutPose": "A 6-second video of a person doing jumping jacks with COCO keypoint (17 points) tracks. A model made the labels."
     }
   }
 }

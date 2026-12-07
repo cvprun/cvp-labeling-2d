@@ -16,7 +16,9 @@ React 용 이미지 · 동영상 라벨링 편집기 [`@cvprun/labeling-2d`](htt
 
 - **파일**: 이미지(PNG · JPEG · WebP · BMP · GIF)와 동영상(MP4 · WebM · MOV). 창 어디에나 놓거나(폴더도 된다)
   **파일 추가** 로 고른다. 파일마다 파일 이름의 샘플이 하나 생긴다
-- **샘플**: 아무것도 놓지 않았으면 함께 든 샘플(COCO8 · COCO8-seg · COCO8-pose)을 골라 바로 시작한다. 원본에 라벨이 있으면 라벨도 함께 붙는다
+- **샘플**: 아무것도 놓지 않았으면 함께 든 샘플을 골라 바로 시작한다. 사진(COCO8 · COCO8-seg · COCO8-pose)과 6초
+  동영상(Traffic · Ponies-seg · Workout-pose)이 있고, 줄마다 물체 상자 · 폴리곤 · 키포인트를 다룬다. 라벨도 함께
+  붙는다(동영상은 모델이 만든 트랙)
 - **클래스**: 그리기 도구를 골랐는데 그 도형을 그릴 클래스가 없으면 편집기가 만들기 창을 연다. 키포인트 클래스는
   내장 프리셋(COCO · MPII · MediaPipe Hands 등)에서 뼈대를 고른다. **클래스** 탭에서 고치고, 숫자 키 1 ~ 9 로
   고른다
@@ -139,5 +141,5 @@ Publishing 으로 npm 에 게시한다. [docs/guides/publishing.md](docs/guides/
 
 ## 라이선스
 
-[MIT](LICENSE). `public/samples/` 의 샘플 데이터는 원본의 라이선스를 따른다
+[MIT](LICENSE). `public/samples/` 의 샘플 데이터는 묶음마다의 라이선스를 따른다
 ([public/samples/LICENSES.md](public/samples/LICENSES.md)).

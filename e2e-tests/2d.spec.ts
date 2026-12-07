@@ -260,6 +260,54 @@ test('opens COCO8-pose with its COCO keypoints', async ({page}) => {
   expect(cvp.annotations.filter(a => a.geometry_type === 'keypoints')).toHaveLength(21);
 });
 
+/**
+ * 동영상 샘플을 열고 그 라벨을 내보낸다. 동영상은 6초 · 30 fps 라 마지막 프레임 번호가 179 이고, 타임라인의
+ * 키프레임 수는 라벨 수와 같다.
+ */
+async function openVideoSample(page: Page, card: RegExp, labels: number) {
+  await page.goto('/');
+  await page.getByRole('button', {name: card}).click();
+  const lane = page.getByTestId('timeline-lane');
+  await expect(lane).toBeVisible();
+  await expect(page.getByText(/^\/\s*179$/)).toBeVisible();
+  await waitForMedia(page, '640 × 360');
+  await expect(page.getByText('샘플 1개를 더했습니다.')).toBeVisible();
+  await expect(page.getByText(`라벨 ${labels}개를 불러왔습니다.`)).toBeVisible();
+  await expect(lane.getByRole('button')).toHaveCount(labels);
+  const cvp = await exportAll(page);
+  expect(cvp.samples).toEqual([
+    expect.objectContaining({sample_type: 'video', width: 640, height: 360}),
+  ]);
+  expect(cvp.annotations).toHaveLength(labels);
+  expect(cvp.annotations.every(a => Number.isInteger(a.frame_index))).toBe(true);
+  return cvp;
+}
+
+const trackCount = (cvp: Cvp) => new Set(cvp.annotations.map(a => a.track_id)).size;
+
+test('opens the Traffic video with its box tracks', async ({page}) => {
+  const cvp = await openVideoSample(page, /^Traffic /, 93);
+  expect(cvp.annotations.every(a => a.geometry_type === 'rectangle')).toBe(true);
+  expect(trackCount(cvp)).toBe(6);
+  expect(cvp.classes.map(c => c.name)).toEqual(['car']);
+});
+
+test('opens the Ponies-seg video with its polygon tracks', async ({page}) => {
+  const cvp = await openVideoSample(page, /^Ponies-seg /, 160);
+  expect(cvp.annotations.every(a => a.geometry_type === 'polygon')).toBe(true);
+  expect(trackCount(cvp)).toBe(2);
+  expect(cvp.classes.map(c => c.name)).toEqual(['horse']);
+});
+
+test('opens the Workout-pose video with its keypoint tracks', async ({page}) => {
+  const cvp = await openVideoSample(page, /^Workout-pose /, 179);
+  expect(cvp.annotations.every(a => a.geometry_type === 'keypoints')).toBe(true);
+  expect(trackCount(cvp)).toBe(1);
+  const [person] = cvp.classes;
+  expect(person).toMatchObject({name: 'person', geometry_type: 'keypoints'});
+  expect((person.settings.skeleton as {nodes: string[]}).nodes).toHaveLength(17);
+});
+
 test('asks before leaving with unexported work', async ({page}) => {
   await page.goto('/');
   await page.getByTestId('file-input').setInputFiles(fixture('street.png'));
