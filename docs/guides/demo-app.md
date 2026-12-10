@@ -39,10 +39,13 @@
 ## 위 띠
 
 왼쪽의 CVP 로고는 <https://www.cvp.run> 을 새 탭으로 연다(데모의 작업을 잃지 않게). 로고는 글자 없는 올빼미 얼굴로,
-도형은 app.cvp.run 의 `assets/cvp-face.svg` 사본이다(`demo/chrome/CvpLogo.tsx`). 탭 아이콘(`public/favicon.svg`)도
-app.cvp.run 의 `favicon.svg` 와 같다. 오른쪽의 언어 · 테마는 아이콘만 보이는 선택 상자(Radix Select, labeling.cvp.run 의
-`Switchers.tsx` 와 같은 모양)이고 테마 아이콘은 고른 값(해 · 달 · 모니터)을 따른다. 저장소 링크는 GitHub 마크다.
-lucide-react 1.x 는 상표 아이콘을 싣지 않으므로 이 마크만 Octicons(MIT)의 도형을 `demo/chrome/Switchers.tsx` 에 둔다.
+도형은 app.cvp.run 의 `assets/cvp-face.svg` 사본이다(`demo/chrome/CvpLogo.tsx`). 오른쪽의 언어 · 테마는 아이콘만
+보이는 선택 상자(Radix Select, labeling.cvp.run 의 `Switchers.tsx` 와 같은 모양)이고 테마 아이콘은 고른 값(해 · 달 ·
+모니터)을 따른다. 저장소 링크는 GitHub 마크다. lucide-react 1.x 는 상표 아이콘을 싣지 않으므로 이 마크만
+Octicons(MIT)의 도형을 `demo/chrome/Switchers.tsx` 에 둔다.
+
+탭 아이콘(`public/favicon.svg`)은 app.cvp.run 의 `favicon.svg` 에 이 라이브러리의 배지(파란색 바탕의 경계 상자)를
+얹은 것이다. 배지의 색과 그림은 `cvp-*` 라이브러리마다 달라 데모를 여럿 열어도 탭에서 구분된다.
 
 ## 데모 샘플
 
