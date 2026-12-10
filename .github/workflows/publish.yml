@@ -1,10 +1,11 @@
-# v* 태그를 밀면 점검 뒤 npm 에 게시한다. 인증은 npm Trusted Publishing(OIDC)이라 토큰 비밀이 없다
-# (docs/guides/publishing.md). 태그와 package.json 의 version 이 다르면 실패한다.
+# 버전 태그(`0.2.0`, `0.3.0-beta.1` 처럼 v 없이)를 밀면 점검 뒤 npm 에 게시한다. 인증은 npm Trusted
+# Publishing(OIDC)이라 토큰 비밀이 없다(docs/guides/publishing.md). 태그와 package.json 의 version 이 다르면 실패하고,
+# 그 버전이 npm 에 이미 있으면 점검 없이 끝난다. 프리릴리스(`-` 가 든 버전)는 dist-tag `next` 로 낸다.
 name: publish
 
 on:
   push:
-    tags: ['v*']
+    tags: ['[0-9]+.[0-9]+.[0-9]+*']
 
 permissions:
   contents: read
@@ -21,20 +22,37 @@ jobs:
           node-version-file: .node-version
           cache: npm
           registry-url: https://registry.npmjs.org
-      - name: Check that the tag matches package.json
+      - name: Check the tag and the published versions
+        id: version
         run: |
+          name=$(node -p "require('./package.json').name")
           version=$(node -p "require('./package.json').version")
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
             echo "태그 $GITHUB_REF_NAME 와 package.json 의 version $version 이 다르다." >&2
             exit 1
           fi
-      - run: npm ci --no-audit --no-fund
-      - run: npm run format:check
-      - run: npm run lint
-      - run: npm run build
-      - run: npm run pack:check
-      - run: npm test -- run
-      - run: npx playwright install --with-deps chromium
-      - run: npm run e2e
-      - run: npm run build:lib
-      - run: npm publish --access public
+          if [ -n "$(npm view "$name@$version" version 2>/dev/null)" ]; then
+            echo "::notice::$name@$version 은 이미 npm 에 있어 게시하지 않는다."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+          case "$version" in *-*) echo "dist_tag=next" >> "$GITHUB_OUTPUT" ;; *) echo "dist_tag=latest" >> "$GITHUB_OUTPUT" ;; esac
+      - if: steps.version.outputs.skip != 'true'
+        run: npm ci --no-audit --no-fund
+      - if: steps.version.outputs.skip != 'true'
+        run: npm run format:check
+      - if: steps.version.outputs.skip != 'true'
+        run: npm run lint
+      - if: steps.version.outputs.skip != 'true'
+        run: npm run build
+      - if: steps.version.outputs.skip != 'true'
+        run: npm run pack:check
+      - if: steps.version.outputs.skip != 'true'
+        run: npm test -- run
+      - if: steps.version.outputs.skip != 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.version.outputs.skip != 'true'
+        run: npm run e2e
+      - if: steps.version.outputs.skip != 'true'
+        run: npm run build:lib
+      - if: steps.version.outputs.skip != 'true'
+        run: npm publish --access public --tag "${{ steps.version.outputs.dist_tag }}"

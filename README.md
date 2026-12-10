@@ -141,7 +141,7 @@ Response headers (Content Security Policy and others) come from `public/_headers
 
 ## Publishing
 
-Push a `v*` tag that matches `version` in `package.json`; `.github/workflows/publish.yml` checks
+Push a version tag (`0.1.0`, no `v`) that matches `version` in `package.json`; `.github/workflows/publish.yml` checks
 everything and publishes to npm with Trusted Publishing. See
 [docs/guides/publishing.md](docs/guides/publishing.md).
 

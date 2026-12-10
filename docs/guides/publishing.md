@@ -26,7 +26,7 @@
 ## 게시
 
 1. `package.json` 의 `version` 을 올리고 커밋한다
-2. 같은 이름의 태그를 민다: `git tag v0.1.0 && git push origin v0.1.0`
+2. 같은 이름의 태그를 민다: `git tag 0.1.0 && git push origin 0.1.0`(`v` 를 붙이지 않는다)
 3. `.github/workflows/publish.yml` 이 태그와 `version` 이 같은지 보고, CI 와 같은 점검을 돈 뒤 `npm publish` 한다
 
 인증은 npm 의 Trusted Publishing(OIDC)이다. 저장소에 npm 토큰 비밀을 두지 않는다. npm 의 패키지 설정에서 이 저장소와

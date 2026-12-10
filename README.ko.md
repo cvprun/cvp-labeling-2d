@@ -136,7 +136,7 @@ export function Labeling(props: {
 
 ## 게시
 
-`package.json` 의 `version` 과 같은 `v*` 태그를 밀면 `.github/workflows/publish.yml` 이 모두 점검한 뒤 Trusted
+`package.json` 의 `version` 과 같은 태그(`0.1.0` 처럼 `v` 없이)를 밀면 `.github/workflows/publish.yml` 이 모두 점검한 뒤 Trusted
 Publishing 으로 npm 에 게시한다. [docs/guides/publishing.md](docs/guides/publishing.md) 를 본다.
 
 ## 라이선스
