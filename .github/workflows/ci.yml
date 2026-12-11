@@ -25,13 +25,13 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
       - run: npm run format:check
       - run: npm run lint
       - run: npm run build
       - run: npm run pack:check
       - run: npm run storybook:build
       - run: npm test -- run
-      - run: npx playwright install --with-deps chromium
       - run: npm run e2e
       - if: failure()
         uses: actions/upload-artifact@v4
