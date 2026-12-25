@@ -242,9 +242,17 @@ function videoMetaOf(sample: Sample): {totalFrames: number; fps: number} {
   };
 }
 
+/** 저장한 시각. host 의 형식을 모르므로 브라우저 시간대의 24시간 `HH:mm:ss` 로 적는다. */
+const SAVED_TIME_FORMAT = new Intl.DateTimeFormat('en-GB', {
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h23',
+});
+
 function formatTime(ms: number | null): string {
   if (!ms) return '';
-  return new Date(ms).toLocaleTimeString();
+  return SAVED_TIME_FORMAT.format(ms);
 }
 
 /**

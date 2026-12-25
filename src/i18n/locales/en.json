@@ -1,7 +1,8 @@
 {
   "common": {
     "copy": "Copy",
-    "copied": "Copied"
+    "copied": "Copied",
+    "close": "Close"
   },
   "annotate": {
     "addKeyframe": "Keyframe @ frame {{frame}}",
@@ -401,7 +402,7 @@
     "editTitle": "Edit Class",
     "editDescription": "Update the properties of this annotation class.",
     "createTitle": "New Class",
-    "createDescription": "Define a new annotation class for this project.",
+    "createDescription": "Define a new annotation class for this dataset.",
     "save": "Save",
     "cancel": "Cancel",
     "geometry_any": "Any",
@@ -453,5 +454,17 @@
     "editorLocked": "This dataset is locked, so changes cannot be saved. Unlock it in the dataset settings to make changes.",
     "editorImporting": "A public dataset is being imported, so changes cannot be saved.",
     "editorSaveRejected": "The dataset is locked, so the changes were not saved."
+  },
+  "colorPicker": {
+    "color": "Color",
+    "saturation": "{{name}} saturation and brightness",
+    "hue": "{{name}} hue",
+    "alpha": "{{name}} alpha",
+    "format": "{{name}} format",
+    "value": "{{name}} value",
+    "opacity": "{{name}} opacity",
+    "eyeDropper": "Pick color from screen",
+    "saved": "Saved",
+    "add": "Add"
   }
 }

@@ -14,7 +14,7 @@ describe('ColorPicker', () => {
 
   it('shows the hex value in the value field', () => {
     render(<ColorPickerPanel value="#FF8800" onChange={vi.fn()} label="Color" />);
-    expect(screen.getByLabelText('Color value')).toHaveValue('#FF8800');
+    expect(screen.getByLabelText('colorPicker.value')).toHaveValue('#FF8800');
   });
 
   it('emits a normalized hex when a value is typed and committed', async () => {
@@ -33,7 +33,7 @@ describe('ColorPicker', () => {
       );
     }
     render(<Harness />);
-    const input = screen.getByLabelText('Color value');
+    const input = screen.getByLabelText('colorPicker.value');
     await userEvent.clear(input);
     await userEvent.type(input, 'ff8800');
     await userEvent.tab(); // blur commits

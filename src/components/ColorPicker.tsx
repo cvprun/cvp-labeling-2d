@@ -2,6 +2,7 @@ import {type CSSProperties, useCallback, useRef, useState} from 'react';
 
 import {ChevronDown, Pipette, Plus} from 'lucide-react';
 
+import {useEditorI18n} from '@/i18n/useEditorI18n';
 import {Input} from '@/ui/input';
 import {Popover, PopoverContent, PopoverTrigger} from '@/ui/popover';
 import {
@@ -357,6 +358,8 @@ export function ColorPickerPanel({
   label,
   className,
 }: ColorPickerPanelProps) {
+  const {t} = useEditorI18n();
+  const name = label ?? t('colorPicker.color');
   const [color, setColor] = useState<Hsva>(() => hexToHsva(value));
   const [lastValue, setLastValue] = useState(value);
   const [format, setFormat] = useState<ColorFormat>('hex');
@@ -546,7 +549,7 @@ export function ColorPickerPanel({
       <div
         ref={svRef}
         role="slider"
-        aria-label={`${label ?? 'Color'} saturation and brightness`}
+        aria-label={t('colorPicker.saturation', {name})}
         aria-valuetext={emitted}
         tabIndex={0}
         onPointerDown={startSv}
@@ -574,7 +577,7 @@ export function ColorPickerPanel({
         {EyeDropperImpl && (
           <button
             type="button"
-            aria-label="Pick color from screen"
+            aria-label={t('colorPicker.eyeDropper')}
             onClick={() => void pickWithEyeDropper()}
             className="flex w-9 shrink-0 items-center justify-center rounded-md border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
@@ -585,7 +588,7 @@ export function ColorPickerPanel({
           <div
             ref={hueRef}
             role="slider"
-            aria-label={`${label ?? 'Color'} hue`}
+            aria-label={t('colorPicker.hue', {name})}
             aria-valuemin={0}
             aria-valuemax={360}
             aria-valuenow={Math.round(color.h)}
@@ -603,7 +606,7 @@ export function ColorPickerPanel({
           <div
             ref={alphaRef}
             role="slider"
-            aria-label={`${label ?? 'Color'} alpha`}
+            aria-label={t('colorPicker.alpha', {name})}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(color.a * 100)}
@@ -631,7 +634,7 @@ export function ColorPickerPanel({
         <Select value={format} onValueChange={v => setFormat(v as ColorFormat)}>
           <SelectTrigger
             className="h-9 w-[68px] shrink-0 px-2 text-xs"
-            aria-label={`${label ?? 'Color'} format`}
+            aria-label={t('colorPicker.format', {name})}
           >
             <SelectValue />
           </SelectTrigger>
@@ -655,7 +658,7 @@ export function ColorPickerPanel({
                 onKeyDown={e => onEnter(e, commitFields)}
                 inputMode="numeric"
                 title={ch}
-                aria-label={`${label ?? 'Color'} ${ch}`}
+                aria-label={`${name} ${ch}`}
                 className="min-w-0 flex-1 px-1 text-center font-mono text-xs"
               />
             ))}
@@ -673,7 +676,7 @@ export function ColorPickerPanel({
               onBlur={commitFields}
               onKeyDown={e => onEnter(e, commitFields)}
               spellCheck={false}
-              aria-label={`${label ?? 'Color'} value`}
+              aria-label={t('colorPicker.value', {name})}
               className="pl-8 font-mono text-xs uppercase"
             />
           </div>
@@ -688,7 +691,7 @@ export function ColorPickerPanel({
               onBlur={commitOpacityField}
               onKeyDown={e => onEnter(e, commitOpacityField)}
               inputMode="numeric"
-              aria-label={`${label ?? 'Color'} opacity`}
+              aria-label={t('colorPicker.opacity', {name})}
               className="pl-1.5 pr-4 text-center font-mono text-xs"
             />
             <span className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
@@ -701,14 +704,16 @@ export function ColorPickerPanel({
       {/* Saved */}
       <div className="space-y-2 border-t pt-3">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-muted-foreground">Saved</span>
+          <span className="text-xs font-medium text-muted-foreground">
+            {t('colorPicker.saved')}
+          </span>
           <button
             type="button"
             onClick={addToSaved}
             className="flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
           >
             <Plus className="h-3.5 w-3.5" />
-            Add
+            {t('colorPicker.add')}
           </button>
         </div>
         {/* Fixed 8-per-row grid spread across the full width; capped at two rows.

@@ -1,7 +1,8 @@
 {
   "common": {
     "copy": "복사",
-    "copied": "복사됨"
+    "copied": "복사됨",
+    "close": "닫기"
   },
   "annotate": {
     "addKeyframe": "프레임 {{frame}} 에 키프레임",
@@ -401,7 +402,7 @@
     "editTitle": "클래스 편집",
     "editDescription": "이 어노테이션 클래스의 속성을 수정합니다.",
     "createTitle": "새 클래스",
-    "createDescription": "이 프로젝트에서 사용할 새 어노테이션 클래스를 정의합니다.",
+    "createDescription": "이 데이터셋에서 사용할 새 어노테이션 클래스를 정의합니다.",
     "save": "저장",
     "cancel": "취소",
     "geometry_any": "전체",
@@ -453,5 +454,17 @@
     "editorLocked": "잠긴 데이터셋이라 저장할 수 없습니다. 바꾸려면 데이터셋 설정에서 잠금을 푸세요.",
     "editorImporting": "공개 데이터셋을 가져오는 중이라 저장할 수 없습니다.",
     "editorSaveRejected": "데이터셋이 잠겨 있어 저장하지 못했습니다."
+  },
+  "colorPicker": {
+    "color": "색",
+    "saturation": "{{name}} 채도와 밝기",
+    "hue": "{{name}} 색상",
+    "alpha": "{{name}} 투명도",
+    "format": "{{name}} 표기 형식",
+    "value": "{{name}} 값",
+    "opacity": "{{name}} 불투명도(%)",
+    "eyeDropper": "화면에서 색 고르기",
+    "saved": "저장한 색",
+    "add": "추가"
   }
 }
