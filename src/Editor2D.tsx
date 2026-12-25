@@ -128,6 +128,7 @@ import type {
   PolygonGeometry,
   PolylineGeometry,
   RectangleGeometry,
+  Sample,
   SampleStatus,
   TagMeta,
 } from '@/types/dataset';
@@ -224,6 +225,22 @@ const DEFAULT_QUICK_CLASS_FORM: QuickClassForm = {
   hotkey: '',
   keypointPresetId: null,
 };
+
+/** 동영상 샘플의 프레임 수와 fps. 메타데이터에 fps 가 없으면 30 으로 본다. */
+function videoMetaOf(sample: Sample): {totalFrames: number; fps: number} {
+  const meta = (sample.metadata ?? {}) as Record<string, unknown>;
+  return {
+    totalFrames:
+      sample.frame_count ??
+      (typeof meta.frame_count === 'number' ? meta.frame_count : 0),
+    fps:
+      typeof meta.fps === 'number'
+        ? meta.fps
+        : typeof meta.frame_rate === 'number'
+          ? meta.frame_rate
+          : 30,
+  };
+}
 
 function formatTime(ms: number | null): string {
   if (!ms) return '';
@@ -639,58 +656,57 @@ export default function Editor2D({
   ]);
 
   // Prime sample metadata into the editor store (fps, total frames for video).
+  // 값이 같으면 다시 넣지 않는다. 넣을 때마다 현재 프레임이 0 으로 돌아간다.
+  const loadedSampleId = sample?.id ?? null;
+  const isVideoSample = sample?.sample_type === 'video';
+  const videoMeta = isVideoSample ? videoMetaOf(sample) : null;
+  const videoFrames = videoMeta?.totalFrames ?? 0;
+  const videoFps = videoMeta?.fps ?? 30;
   useEffect(() => {
-    if (!sample) return;
-    if (sample.sample_type === 'video') {
-      const meta = (sample.metadata ?? {}) as Record<string, unknown>;
-      const metaFps =
-        typeof meta.fps === 'number'
-          ? meta.fps
-          : typeof meta.frame_rate === 'number'
-            ? (meta.frame_rate as number)
-            : 30;
-      const metaFrames =
-        sample.frame_count ??
-        (typeof meta.frame_count === 'number' ? (meta.frame_count as number) : 0);
-      setSampleMeta({
-        sampleType: 'video',
-        totalFrames: metaFrames,
-        fps: metaFps,
-      });
-    } else {
-      setSampleMeta({sampleType: 'image', totalFrames: 0, fps: 30});
-    }
-  }, [sample, setSampleMeta]);
+    if (loadedSampleId === null) return;
+    setSampleMeta({
+      sampleType: isVideoSample ? 'video' : 'image',
+      totalFrames: videoFrames,
+      fps: videoFps,
+    });
+  }, [loadedSampleId, isVideoSample, videoFrames, videoFps, setSampleMeta]);
 
   // Fetch sample content (authenticated) as an object URL for the image/video.
+  //
+  // `sample` 객체가 아니라 원본을 가리키는 값에만 건다. 상태를 고치면 host 가 샘플을 다시 읽어 새 객체를
+  // 주는데(첫 변경이 상태를 "진행 중" 으로 바꾸는 것도 그렇다), 그때마다 URL 을 새로 만들면 동영상이 처음부터
+  // 다시 열린다.
+  const mediaType =
+    sample?.sample_type === 'image' || sample?.sample_type === 'video'
+      ? sample.sample_type
+      : null;
+  const mediaDatasetId = sample?.dataset_id ?? null;
   useEffect(() => {
-    if (!sample || (sample.sample_type !== 'image' && sample.sample_type !== 'video')) {
+    if (mediaType === null || loadedSampleId === null || mediaDatasetId === null) {
       setImageBlobUrl(null);
       setVideoBlobUrl(null);
       return;
     }
+    const datasetId = mediaDatasetId;
+    const id = loadedSampleId;
     let cancelled = false;
     let createdUrl: string | null = null;
     setMediaError(false);
     async function load() {
       // Served from the LRU cache instantly when the neighbour was prefetched.
-      const blob = await getSampleContent(sample!.dataset_id, sample!.id).catch(
-        () => null
-      );
+      const blob = await getSampleContent(datasetId, id).catch(() => null);
       if (cancelled) return;
       if (!blob) {
         setMediaError(true);
         return;
       }
       createdUrl = URL.createObjectURL(blob);
-      if (!cancelled) {
-        if (sample!.sample_type === 'video') {
-          setVideoBlobUrl(createdUrl);
-          setImageBlobUrl(null);
-        } else {
-          setImageBlobUrl(createdUrl);
-          setVideoBlobUrl(null);
-        }
+      if (mediaType === 'video') {
+        setVideoBlobUrl(createdUrl);
+        setImageBlobUrl(null);
+      } else {
+        setImageBlobUrl(createdUrl);
+        setVideoBlobUrl(null);
       }
     }
     void load();
@@ -698,7 +714,7 @@ export default function Editor2D({
       cancelled = true;
       if (createdUrl) URL.revokeObjectURL(createdUrl);
     };
-  }, [sample, mediaReloadKey, getSampleContent]);
+  }, [mediaType, loadedSampleId, mediaDatasetId, mediaReloadKey, getSampleContent]);
 
   // Derived save state — no effect needed.
   const saveState: 'clean' | 'dirty' | 'saving' | 'saved' = isSaving

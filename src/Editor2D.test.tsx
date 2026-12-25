@@ -285,6 +285,35 @@ describe('Editor2D', () => {
     });
   });
 
+  it('샘플을 다시 읽어도 보던 프레임과 받은 원본을 그대로 둔다', async () => {
+    // 첫 변경이 상태를 "진행 중" 으로 바꾸면 host 가 샘플을 다시 읽어 새 객체를 준다.
+    const query = {current: {...VIDEO_SAMPLE, status: 'unlabeled'} as Sample};
+    const getSampleContent = vi.fn(() => Promise.resolve(new Blob(['video'])));
+    renderEditor({
+      host: createFakeHost({
+        useSample: () => ({data: query.current, isLoading: false}),
+        useClasses: () => h.classes,
+        useWritable: () => h.writable,
+        getSampleContent,
+      }),
+    });
+    await waitFor(() => expect(getSampleContent).toHaveBeenCalledTimes(1));
+    act(() => useAnnotationEditor.getState().setCurrentFrame(45));
+
+    query.current = {...VIDEO_SAMPLE, status: 'in_progress'} as Sample;
+    act(() => {
+      useAnnotationEditor.getState().addAnnotation({
+        classId: 'class-1',
+        geometryType: 'classification',
+        geometry: {},
+      });
+    });
+    await act(() => Promise.resolve());
+
+    expect(useAnnotationEditor.getState().currentFrame).toBe(45);
+    expect(getSampleContent).toHaveBeenCalledTimes(1);
+  });
+
   describe('host feature bundles', () => {
     const UNLABELED_QUERY = {
       data: {...SAMPLE, status: 'unlabeled'} as Sample,
