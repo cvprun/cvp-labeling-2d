@@ -1355,7 +1355,7 @@ function CanvasViewport({
       return;
     }
     if (activeTool === 'polyline' && drawingState?.tool === 'polyline') {
-      // 점이 부족하면 더블클릭을 무시한다 (다각형과 동일).
+      // 점이 부족하면 더블클릭을 무시한다 (폴리곤과 동일).
       if (drawingState.points.length >= 2) {
         const points = drawingState.points.map(([x, y]) => [x, y] as [number, number]);
         onAddPolyline?.({points}, drawingState.classId);
